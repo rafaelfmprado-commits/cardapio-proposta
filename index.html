@@ -83,6 +83,7 @@ main{padding-block:24px 40px}
 .hs{font-size:14px;color:var(--mute);margin-top:4px}
 .tt{margin-top:10px;font-size:13px;color:var(--mute)}.tt .tb{position:relative;height:10px;border-radius:5px;background:var(--soft);display:flex;overflow:visible;margin-bottom:4px}.tt .tb i{display:block;height:100%}.tt .tb i:first-child{border-radius:5px 0 0 5px}.tt .tb b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}.tt strong{color:#1E7A3C}.tt.over strong{color:var(--c-desc)}
 .hq{margin-top:8px;font-size:14px;border-left:3px solid var(--ink);padding:2px 0 2px 10px}
+.alt{margin-top:8px;font-size:14px;border:1px dashed color-mix(in srgb,currentColor 35%,transparent);border-radius:10px;padding:8px 10px}.alt .at{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.03em;opacity:.75}.alt small{display:block;margin-top:4px;opacity:.75}
 .hx{margin-top:8px;font-size:14px;background:color-mix(in srgb,var(--c-add) 14%,transparent);border-radius:10px;padding:6px 10px}
 .hx b{color:var(--c-add)}
 .bar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--line)}
@@ -357,7 +358,7 @@ function setEnt(m){const v=ENT99[m||S.m];ENTS['99'][0].log=v.log;ENTS['99'][0].f
 function DM(){return S.app==='if'?DI[S.m]:D[S.m]}
 function APP(){return S.app==='if'?'iFood':'99'}
 
-const S={m:'usina',i:0,v:'hoje',ent:'99fg',dh:null,ds:null,sc:null,beb:false,sub:true,add:new Set(['carne']),n:4,sheet:false,src:'A',tab:'Os mais pedidos',app:'99'};
+const S={m:'usina',i:0,v:'hoje',ent:'99cp',dh:null,ds:null,sc:null,beb:false,sub:true,add:new Set(['carne']),n:4,sheet:false,src:'A',tab:'Os mais pedidos',app:'99'};
 const $=id=>document.getElementById(id);
 const R=v=>(v<0?'−':'')+'R$ '+Math.abs(v).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const Rk=v=>(v<0?'−':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{maximumFractionDigits:0});
@@ -498,8 +499,11 @@ function TETO1(x,marca,ph){
  P=Math.round(P*100)/100;
  const room=Math.min(TETO*P-cmv-F,REGUA*P-F)/(f*P);
  const d=Math.max(0,Math.min(Math.floor(room*100+1e-9),dh,50));
- let alt=null;if(F>0){let P2=Math.max(x.ps0,ph||0);if(P2<cmv/TETO-1e-9)P2=Math.ceil(cmv/TETO-0.9)+0.9;P2=Math.round(P2*100)/100;
+ let alt=null;if(F>0&&false){let P2=Math.max(x.ps0,ph||0);if(P2<cmv/TETO-1e-9)P2=Math.ceil(cmv/TETO-0.9)+0.9;P2=Math.round(P2*100)/100;
   const r2=Math.min(TETO*P2-cmv,REGUA*P2)/(f*P2);alt={P:P2,d:Math.max(0,Math.min(Math.floor(r2*100+1e-9),dh,50))}}
+ if(S.app!=='if'&&(S.ent==='99cp'||S.ent==='99fg')){const oid=S.ent==='99cp'?'99fg':'99cp',F2=ENT.find(z=>z.id===oid).frete;
+  let P2=Math.max(x.ps0,ph||0);const Pm2=(cmv+F2)/TETO;if(P2<Pm2-1e-9)P2=Math.ceil(Pm2-0.9)+0.9;P2=Math.round(P2*100)/100;
+  const r2=Math.min(TETO*P2-cmv-F2,REGUA*P2-F2)/(f*P2);alt={P:P2,d:Math.max(0,Math.min(Math.floor(r2*100+1e-9),dh,50)),id:oid}}
  x.ps=P;x.dsg=d;x.tk={k,F,ph,dh,alt,room:Math.max(0,Math.floor(room*100+1e-9))};
 }
 function applyTeto(){setEnt();
@@ -523,13 +527,17 @@ function PQ(it){
  else if(t.k==='regra')s=`Preço vai para ${R(it.ps)}, que põe o custo do lanche em até 30% do preço.`;
  else s='Mesmo preço de hoje.';
  if(it.dsg<t.dh)s+=it.dsg?` O desconto cai de ${t.dh}% para ${it.dsg}%, o máximo que cabe no teto.`:` O desconto de ${t.dh}% sai: não cabe no teto${t.F?' com o frete grátis':''}.`;
- if(t.alt&&(t.alt.P!==it.ps||t.alt.d!==it.dsg))s+=` O que pesa é o frete grátis: se o cliente pagar o frete, fica ${R(t.alt.P)}${t.alt.d?' com '+t.alt.d+'% off':' sem desconto'}.`;
  const lata=it.refri&&D[S.m].semCocaSug;
  if(lata)s+=` A lata sai do combo e vira pergunta: o custo cai ${R(LATA)}.`;
  if(t.k==='mesmo'&&it.dsg>=t.dh&&!lata){noAdd=true;const rh=calc(it,'h');noAdd=false;
   if((rh.cmv+rh.inv)/rh.p<=TETO+0.0005)s=`Hoje já está dentro do teto de 30%${t.room>t.dh?`, e ainda cabe até ${t.room}% de desconto se a loja quiser`:''}. Aqui o ganho vem do adicional.`;}
  return s;
 }
+function ALT(it){const t=it.tk;if(!t||!t.alt||S.app==='if')return '';const a=t.alt;
+ const o={e:S.ent,ds:S.ds,ps:it.ps};S.ent=a.id;S.ds=a.d;it.ps=a.P;noAdd=true;const r=calc(it,'s');noAdd=false;S.ent=o.e;S.ds=o.ds;it.ps=o.ps;
+ const pr=`<b>${R(a.P)}</b>${a.d?' com '+a.d+'% off':' sem desconto'}`;
+ if(a.id==='99fg')return `<div class="alt"><div class="at">Com frete grátis da loja</div><div>${pr}, sobra <b>${R(r.sobra)}</b> por pedido.</div><small>O frete grátis que a loja paga entra no teto de 30%. Para caber, o preço sobe e o desconto cai.</small></div>`;
+ return `<div class="alt"><div class="at">Se o cliente pagar o frete</div><div>${pr}, sobra <b>${R(r.sobra)}</b> por pedido.</div><small>Sem o frete grátis da loja no teto de 30%, o preço fica mais baixo e cabe mais desconto.</small></div>`}
 function IGUAL(it){return it.ps===it.p&&S.ds===S.dh&&!(it.refri&&S.sc)}
 function col(it,lado){
  if(it.novo&&lado==='h')return {top:`<div class="ch"><span>Hoje</span><em>Dupla Usina Cheddar</em></div><div class="hs">Hoje existe a Dupla Usina Cheddar: 2 Usina Cheddar + fritas + Chicken Supreme + 4 molhos, R$ 150,90 com 30% off (R$ 105,63), em 7 lojas. Ainda sem custo na ficha técnica, então a sobra de hoje não aparece.</div>`,sh:''};
@@ -555,7 +563,7 @@ function col(it,lado){
  const dmax=(REGUA*r0.ticket-e.frete)/(r0.p*f);
  const regua=dmax<=0?'Só o frete grátis já passa da régua de 7%.':dmax<0.05?'Para caber na régua de 7%, quase não sobra espaço para desconto.':'Para caber na régua de 7%, o desconto vai até '+Math.floor(dmax*100)+'%.';
  return {top:`<div class="ch"><span>${sug?'Sugerido':'Hoje'}</span><em>${sug?(it.tk?R(it.ps)+(S.ds?' com '+S.ds+'% off':' sem desconto')+(r.semCoca?', sem a lata':''):(IGUAL(it)?'igual a hoje':'mesmo preço')):(it.dl||(it.d?it.d+'% off '+(S.app==='if'?'médio no iFood em out e nov':'no 99 em 11/12'):'sem desconto no '+APP()))}</em></div>
- <div><div class="hero${r0.sobra<0?' neg':''}">${R(r0.sobra)}</div><div class="hs">sobra por pedido, ${P(r0.sobra/r0.ticket)} do preço</div>${TBAR(r0)}${pq?`<div class="hq">${pq}</div>`:''}${ya>0?`<div class="hx">Com ${ra.ads.map(x=>x.s).join(' + ')}: <b>${R(ra.sobra)}</b> (+${R(ya)})</div>`:''}</div>
+ <div><div class="hero${r0.sobra<0?' neg':''}">${R(r0.sobra)}</div><div class="hs">sobra por pedido, ${P(r0.sobra/r0.ticket)} do preço</div>${TBAR(r0)}${pq?`<div class="hq">${pq}</div>`:''}${sug?ALT(it):''}${ya>0?`<div class="hx">Com ${ra.ads.map(x=>x.s).join(' + ')}: <b>${R(ra.sobra)}</b> (+${R(ya)})</div>`:''}</div>
  <div class="bar" role="img" aria-label="Para onde vai o dinheiro do pedido">${seg.map(s=>`<div style="width:${s[0]/tot*100}%;background:${s[1]}" title="${s[2]}"></div>`).join('')}</div>
  <div class="rc">${rows.map(x=>`<div><u style="background:${x[0]||'transparent'}"></u><span>${x[1]}</span><span>${x[2]}</span></div>`).join('')}</div>`,
  sh:`Vira desconto e frete: <b class="${r0.share>REGUA?'over':''}">${P(r0.share)}</b> do pedido. ${regua}${n?' <br>Precisa de <b>'+n.toFixed(1).replace('.',',')+' pedidos</b> assim para sobrar o mesmo que 1 sem desconto.':''}`};
@@ -563,7 +571,7 @@ function col(it,lado){
 function render(){
  const m=DM(),it=CUR();
  document.body.classList.toggle('mesh',S.m==='mesh');
- ENT=ENTS[S.app==='if'?'if':'99'];if(!ENT.some(x=>x.id===S.ent))S.ent=ENT[0].id;applyTeto();
+ ENT=ENTS[S.app==='if'?'if':'99'];if(!ENT.some(x=>x.id===S.ent))S.ent=S.app==='if'?ENT[0].id:'99cp';applyTeto();
  $('a-99').setAttribute('aria-pressed',S.app!=='if');$('a-if').setAttribute('aria-pressed',S.app==='if');
  $('h1').textContent='Quanto sobra de cada pedido no '+APP()+', e quanto pode sobrar';
  $('b-usina').setAttribute('aria-pressed',S.m==='usina');$('b-mesh').setAttribute('aria-pressed',S.m==='mesh');
@@ -656,7 +664,7 @@ function renderOut(){
  $('o-k').innerHTML=o.k?o.k.map(k=>`<div class="kp"><strong>${k[0]}</strong><span>${k[1]}</span></div>`).join(''):`<div class="kp"><strong>${pc(sai)}</strong><span>da venda no 99 estava nos itens que saem</span></div><div class="kp"><strong>${pc(dec)}</strong><span>estava nos itens que a franqueadora decide</span></div>`;
  $('o-l').innerHTML=o.rows.map(r=>`<div class="or"><div><span class="st ${r.st}">${r.st==='sai'?'Sai':'Franqueadora decide'}</span><b>${r.n}</b><p>${r.w}</p></div><div class="nm">${r.un===null?`<strong>${r.lj.split(' ')[0]}</strong>${r.lj.includes('casos')?'casos no 99':'vendas em out e nov, cada um'}`:`<strong>${r.un.toLocaleString('pt-BR')}</strong>${r.lab||'vendas em 60 dias'}${r.fat?' · '+pc(r.fat)+' da venda':''}<br>${r.lj}`}</div></div>`).join('');
 }
-function pick(){ENT=ENTS[S.app==='if'?'if':'99'];if(!ENT.some(x=>x.id===S.ent))S.ent=ENT[0].id;applyTeto();const it=CUR();S.dh=it.d;S.ds=it.dsg??it.d;S.sc=DM().semCocaSug&&!!it.refri;S.beb=false;render()}
+function pick(){ENT=ENTS[S.app==='if'?'if':'99'];if(!ENT.some(x=>x.id===S.ent))S.ent=S.app==='if'?ENT[0].id:'99cp';applyTeto();const it=CUR();S.dh=it.d;S.ds=it.dsg??it.d;S.sc=DM().semCocaSug&&!!it.refri;S.beb=false;render()}
 $('b-usina').onclick=()=>{S.m='usina';S.i=0;S.src='A';S.tab='Os mais pedidos';S.sheet=false;S.add=new Set(['carne']);pick()};
 $('b-mesh').onclick=()=>{S.m='mesh';S.i=0;S.src='A';S.tab='Os mais pedidos';S.sheet=false;S.add=new Set(['carne','beb']);pick()};
 $('v-hoje').onclick=()=>{S.v='hoje';render()};
