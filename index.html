@@ -255,7 +255,7 @@ footer{font-size:13px;color:var(--mute);padding-block:0 30px}
     <h3>O que esta conta não mostra</h3>
     <ul>
      <li>Quantos pedidos o desconto traz. A conta compara pedido a pedido, vendendo a mesma quantidade.</li>
-     <li>Adicional na coluna Hoje. A conta de hoje fica sem adicional; ele entra só no sugerido.</li>
+     <li>Quantos pedidos levam adicional hoje. Os dois cards somam o adicional que você tocar. Já o ganho por mês conta o adicional só no sugerido, porque no cardápio de hoje a pergunta aparece em poucos itens (no 99, só 1,6% da venda vem de adicional).</li>
      <li>Aluguel, equipe, gás e luz. A sobra é o que fica para pagar essas contas.</li>
      <li>Diferença entre lojas. Preço, desconto e entrega mudam de loja para loja; aqui vale o que a maioria usa.</li>
     </ul>
@@ -382,7 +382,7 @@ const COMP={
 function renderAdd(it){
  const L=COMP[S.m],chip=x=>`<button class="opt ad" data-a="${x.id}" aria-pressed="${S.add.has(x.id)}">${x.n}<small>+ ${R(x.p)} · fica ${R(x.p*(1-TAXA)-x.c)}${x.novo?' · preço de exemplo':''}</small></button>`;
  const s=calc(it,'s');noAdd=true;const s0=calc(it,'s');noAdd=false;const y=s.sobra-s0.sobra;
- $('add').innerHTML=`<div class="ah"><h3>Quer turbinar?</h3><span>toque para pôr no pedido sugerido</span></div>
+ $('add').innerHTML=`<div class="ah"><h3>Quer turbinar?</h3><span>toque para pôr no pedido, hoje e sugerido</span></div>
  <p class="gl">Dentro do lanche</p><div class="opts">${L.filter(x=>x.g==='up').map(chip).join('')}</div>
  <p class="gl">Leva junto</p><div class="opts">${L.filter(x=>x.g==='cross').map(chip).join('')}</div>
 `;
@@ -393,7 +393,7 @@ function renderAdd(it){
 function calc(it,lado){
  const sug=lado==='s',p=sug?it.ps:it.p,d=(sug?S.ds:S.dh)/100;
  const semCoca=it.refri&&sug&&S.sc, beb=false;
- const ads=sug&&!noAdd&&it.bg!==0?COMP[S.m].filter(x=>S.add.has(x.id)):[];
+ const ads=!noAdd&&it.bg!==0?COMP[S.m].filter(x=>S.add.has(x.id)):[];
  const desc=p*d, dev=S.sub&&S.app!=='if'?desc*0.2:0, loja=desc-dev;
  const e=ENT.find(x=>x.id===S.ent);
  const extra=ads.reduce((a,x)=>a+x.p,0),cadd=ads.reduce((a,x)=>a+x.c,0);
@@ -483,7 +483,7 @@ function IGUAL(it){return it.ps===it.p&&S.ds===S.dh&&!(it.refri&&S.sc)}
 function col(it,lado){
  if(it.novo&&lado==='h')return {top:`<div class="ch"><span>Hoje</span><em>Dupla Usina Cheddar</em></div><div class="hs">Hoje existe a Dupla Usina Cheddar: 2 Usina Cheddar + fritas + Chicken Supreme + 4 molhos, R$ 150,90 com 30% off (R$ 105,63), em 7 lojas. Ainda sem custo na ficha técnica, então a sobra de hoje não aparece.</div>`,sh:''};
  if(it.cmv==null)return {top:`<div class="ch"><span>${lado==='s'?'Sugerido':'Hoje'}</span><em>${R(lado==='s'?it.ps:it.p)}${it.d?' com '+it.d+'% off':''}</em></div><div class="hs">Sem custo na ficha técnica ainda. A sobra aparece quando a cozinha mandar a ficha.</div>`,sh:''};
- noAdd=true;const r=calc(it,lado);noAdd=false;const sug=lado==='s',ra=sug?calc(it,'s'):r,ya=ra.sobra-r.sobra;
+ noAdd=true;const r0=calc(it,lado);noAdd=false;const sug=lado==='s',r=calc(it,lado),ra=r,ya=r.sobra-r0.sobra;
  const seg=[[r.loja,'var(--c-desc)','Desconto que a loja banca'],[r.com,'var(--c-com)','Comissão do app'],[r.taxa,'var(--c-tax)','Taxa de pagamento (3,2%)'],[r.ent,'var(--c-ent)','Entrega'],[r.cmv,'var(--c-cmv)','Custo do lanche (ficha técnica)'],[Math.max(r.sobra,0),'var(--c-sob)','Sobra']];
  const tot=seg.reduce((a,s)=>a+s[0],0)||1;
  const rows=[
@@ -494,17 +494,17 @@ function col(it,lado){
   ['var(--c-tax)','Taxa de pagamento do '+APP(),R(-r.taxa)],
   ['var(--c-ent)','Entrega'+(ENT.find(x=>x.id===S.ent).frete?' <small>(inclui frete grátis R$ 4,99)</small>':''),r.ent?R(-r.ent):'—'],
   ['var(--c-cmv)','Custo do lanche'+(r.extra?' e dos adicionais':'')+(r.semCoca?' <small>(sem a Coca)</small>':''),R(-r.cmv)],
-  ['', 'Sobra para a loja', R(r.sobra)]];
- const base0=sobraSemDesc(it,lado), n=r.sobra>0&&r.d>0?base0/r.sobra:null;
+  ['', 'Sobra para a loja'+(r.extra?' com '+r.ads.map(x=>x.s).join(' + '):''), R(r.sobra)]];
+ const base0=sobraSemDesc(it,lado), n=r0.sobra>0&&r0.d>0?base0/r0.sobra:null;
   // maior desconto que cabe na régua
  const e=ENT.find(x=>x.id===S.ent),f=S.sub&&S.app!=='if'?0.8:1;
- const dmax=(REGUA*r.ticket-e.frete)/(r.p*f);
+ const dmax=(REGUA*r0.ticket-e.frete)/(r0.p*f);
  const regua=dmax<=0?'Só o frete grátis já passa da régua de 7%.':dmax<0.05?'Para caber na régua de 7%, quase não sobra espaço para desconto.':'Para caber na régua de 7%, o desconto vai até '+Math.floor(dmax*100)+'%.';
  return {top:`<div class="ch"><span>${sug?'Sugerido':'Hoje'}</span><em>${sug?(it.ps>it.p?(it.dsg&&S.app==='if'?R(it.ps)+' com '+it.dsg+'% off':'preço sobe para '+R(it.ps)):(IGUAL(it)?'igual a hoje':'mesmo preço'+(S.ds!==S.dh?', '+S.ds+'% off':'')+(r.semCoca?', sem a lata':''))):(it.dl||(it.d?it.d+'% off '+(S.app==='if'?'médio no iFood em out e nov':'no 99 em 11/12'):'sem desconto no '+APP()))}</em></div>
- <div><div class="hero${r.sobra<0?' neg':''}">${R(r.sobra)}</div><div class="hs">sobra por pedido, ${P(r.sobra/r.ticket)} do preço</div>${sug&&IGUAL(it)?`<div class="hx">Nada muda no preço nem no desconto${it.refri?'':', e este combo já vem sem lata'}. Aqui o ganho vem só do que o cliente adicionar.</div>`:''}${ya>0?`<div class="hx">Com ${ra.ads.map(x=>x.s).join(' + ')}: <b>${R(ra.sobra)}</b> (+${R(ya)})</div>`:''}</div>
+ <div><div class="hero${r0.sobra<0?' neg':''}">${R(r0.sobra)}</div><div class="hs">sobra por pedido, ${P(r0.sobra/r0.ticket)} do preço</div>${sug&&IGUAL(it)?`<div class="hx">Nada muda no preço nem no desconto${it.refri?'':', e este combo já vem sem lata'}. O que muda é a pergunta de adicional aparecer em todo combo.</div>`:''}${ya>0?`<div class="hx">Com ${ra.ads.map(x=>x.s).join(' + ')}: <b>${R(ra.sobra)}</b> (+${R(ya)})</div>`:''}</div>
  <div class="bar" role="img" aria-label="Para onde vai o dinheiro do pedido">${seg.map(s=>`<div style="width:${s[0]/tot*100}%;background:${s[1]}" title="${s[2]}"></div>`).join('')}</div>
  <div class="rc">${rows.map(x=>`<div><u style="background:${x[0]||'transparent'}"></u><span>${x[1]}</span><span>${x[2]}</span></div>`).join('')}</div>`,
- sh:`Vira desconto e frete: <b class="${r.share>REGUA?'over':''}">${P(r.share)}</b> do pedido. ${regua}${n?' <br>Precisa de <b>'+n.toFixed(1).replace('.',',')+' pedidos</b> assim para sobrar o mesmo que 1 sem desconto.':''}`};
+ sh:`Vira desconto e frete: <b class="${r0.share>REGUA?'over':''}">${P(r0.share)}</b> do pedido. ${regua}${n?' <br>Precisa de <b>'+n.toFixed(1).replace('.',',')+' pedidos</b> assim para sobrar o mesmo que 1 sem desconto.':''}`};
 }
 function render(){
  const m=DM(),it=CUR();
@@ -532,7 +532,7 @@ function render(){
  $('beb').innerHTML=it.refri?`<h3>Coca no combo sugerido</h3><label class="chk"><input type="checkbox" id="sc" ${S.sc?'checked':''}> Tirar a Coca do combo (mesmo preço). A bebida vira pergunta, em "Quer turbinar?"</label>`:'';
  if(it.refri)$('sc').onchange=e=>{S.sc=e.target.checked;render()};
  renderAdd(it);
- if(it.novo){const ch=DM().items.find(z=>z.n==='Usina Cheddar'),o=S.dh;noAdd=true;const ns=calc(it,'s').sobra;S.dh=ch.d;const cs=calc(ch,'h').sobra;S.dh=o;noAdd=false;$('mo').innerHTML=`<strong>${R(ns)}</strong><p>sobram numa entrega só com a nova Dupla Cheddar. Quem pede 2 Cheddar separados hoje, com ${ch.d}% off, deixa ${R(2*cs)} e paga 2 entregas.</p>`}else if(!it.un||it.cmv==null){$('mo').innerHTML=`<strong>—</strong><p>${it.cmv==null?'Este item ainda não tem custo na ficha técnica.':'A venda deste item no '+APP()+' ainda não está separada por item aqui. A conta por pedido acima vale.'}</p>`}else{const h=calc(it,'h');noAdd=true;const s0=calc(it,'s');noAdd=false;const s=calc(it,'s'),y=s.sobra-s0.sobra,dif=(s0.sobra-h.sobra)*it.un+y*it.un/S.n;
+ if(it.novo){const ch=DM().items.find(z=>z.n==='Usina Cheddar'),o=S.dh;noAdd=true;const ns=calc(it,'s').sobra;S.dh=ch.d;const cs=calc(ch,'h').sobra;S.dh=o;noAdd=false;$('mo').innerHTML=`<strong>${R(ns)}</strong><p>sobram numa entrega só com a nova Dupla Cheddar. Quem pede 2 Cheddar separados hoje, com ${ch.d}% off, deixa ${R(2*cs)} e paga 2 entregas.</p>`}else if(!it.un||it.cmv==null){$('mo').innerHTML=`<strong>—</strong><p>${it.cmv==null?'Este item ainda não tem custo na ficha técnica.':'A venda deste item no '+APP()+' ainda não está separada por item aqui. A conta por pedido acima vale.'}</p>`}else{noAdd=true;const h=calc(it,'h');const s0=calc(it,'s');noAdd=false;const s=calc(it,'s'),y=s.sobra-s0.sobra,dif=(s0.sobra-h.sobra)*it.un+y*it.un/S.n;
  $('mo').innerHTML=`<strong>${(dif>=0?'+':'')+Rk(dif)}</strong><p>por mês nas ${DM().lojas} lojas, só neste item, se o sugerido vender as mesmas ${it.un.toLocaleString('pt-BR')} unidades de hoje${y?' e 1 em cada '+S.n+' pedidos levar os adicionais marcados':''}.</p>`;}
  $('prem').textContent='Custo do lanche pela ficha técnica de nov/26 ('+R(it.cmv??0)+(it.refri?', já com batata, Coca de R$ 3,30 e embalagem':', já com embalagem')+'). '+(S.app==='if'?'iFood: comissão de 12% com motoboy da loja e 23% com entregador do iFood, mais taxa de transação de 3,2%, como na conciliação oficial de nov/26. Comissão e taxa calculadas sobre o valor do pedido depois do desconto da loja. Frete grátis, cupom e anúncio não entram aqui: em nov, somando tudo, a Usina investiu cerca de R$ 9 por pedido no iFood. Régua de 7%: desconto pago pela loja até R$ 4 a 5 por pedido.':'Comissão do 99 hoje é 0%; só entra a taxa de pagamento de 3,2%. Entrega da 99: R$ 4,49 por pedido, e o frete grátis custa R$ 6,99, dos quais a 99 paga R$ 2,00. Régua de 7%: em burger com ticket perto de R$ 60 a 70, desconto e frete pagos pela loja não deveriam passar de R$ 4 a 5 por pedido.');
 }
