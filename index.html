@@ -396,12 +396,13 @@ function renderAdd(it){
  $('add-r').innerHTML=`<div><strong>${y?'+'+R(y):'R$ 0'}</strong><span>a mais de sobra no pedido que leva</span></div>${it.un?`<div><strong>${y?'+'+Rk(y*it.un/S.n):'R$ 0'}</strong><span>por mês na rede, só no ${it.n}</span></div>`:''}`;
  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a;S.add.has(k)?S.add.delete(k):S.add.add(k);render()});
 }
+function EID(lado){return lado!=='s'&&S.app!=='if'?'99fg':S.ent}
 function calc(it,lado){
  const sug=lado==='s',p=sug?it.ps:it.p,d=(sug?S.ds:S.dh)/100;
  const semCoca=it.refri&&sug&&S.sc, beb=false;
  const ads=!noAdd&&it.bg!==0?COMP[S.m].filter(x=>S.add.has(x.id)):[];
  const desc=p*d, dev=S.sub&&S.app!=='if'?desc*0.2:0, loja=desc-dev;
- const e=ENT.find(x=>x.id===S.ent);
+ const e=ENT.find(x=>x.id===EID(lado));
  const extra=ads.reduce((a,x)=>a+x.p,0),cadd=ads.reduce((a,x)=>a+x.c,0);
  const base=p-loja+extra;
  const taxa=base*TAXA, com=base*(e.com||0);
@@ -551,7 +552,7 @@ function col(it,lado){
   ['var(--c-desc)',(r.d?'Desconto de '+P(r.d):'Sem desconto')+(r.dev?' <small>(a 99 devolve '+R(r.dev)+')</small>':''),r.loja?R(-r.loja):'—'],
   ...(r.com?[['var(--c-com)','Comissão do iFood ('+P(r.ec)+')',R(-r.com)]]:[]),
   ['var(--c-tax)','Taxa de pagamento do '+APP(),R(-r.taxa)],
-  ...(()=>{const e=ENT.find(x=>x.id===S.ent);
+  ...(()=>{const e=ENT.find(x=>x.id===EID(lado));
    if(e.frete)return [['var(--c-ent)','Entregador do 99 <small>(taxa de logística, média de out e nov)</small>',R(-e.log)],['var(--c-ent)','Frete grátis que a loja banca <small>(média de out e nov, já sem a parte do 99)</small>',R(-e.frete)]];
    const nm={'99cp':'Entregador do 99 <small>(taxa de logística, média de out e nov; o cliente paga o frete)</small>',prop:'Motoboy da loja',ifp:'Motoboy da loja',ifi:'Entregador do iFood <small>(já está nos 23% de comissão)</small>'}[e.id]||'Entrega';
    return [['var(--c-ent)',nm,r.ent?R(-r.ent):'—']]})(),
@@ -559,11 +560,11 @@ function col(it,lado){
   ['', 'Sobra para a loja'+(r.extra?' com '+r.ads.map(x=>x.s).join(' + '):''), R(r.sobra)]];
  const base0=sobraSemDesc(it,lado), n=r0.sobra>0&&r0.d>0?base0/r0.sobra:null;
   // maior desconto que cabe na régua
- const e=ENT.find(x=>x.id===S.ent),f=S.sub&&S.app!=='if'?0.8:1;
+ const e=ENT.find(x=>x.id===EID(lado)),f=S.sub&&S.app!=='if'?0.8:1;
  const dmax=(REGUA*r0.ticket-e.frete)/(r0.p*f);
  const regua=dmax<=0?'Só o frete grátis já passa da régua de 7%.':dmax<0.05?'Para caber na régua de 7%, quase não sobra espaço para desconto.':'Para caber na régua de 7%, o desconto vai até '+Math.floor(dmax*100)+'%.';
  return {top:`<div class="ch"><span>${sug?'Sugerido':'Hoje'}</span><em>${sug?(it.tk?R(it.ps)+(S.ds?' com '+S.ds+'% off':' sem desconto')+(r.semCoca?', sem a lata':''):(IGUAL(it)?'igual a hoje':'mesmo preço')):(it.dl||(it.d?it.d+'% off '+(S.app==='if'?'médio no iFood em out e nov':'no 99 em 11/12'):'sem desconto no '+APP()))}</em></div>
- <div><div class="hero${r0.sobra<0?' neg':''}">${R(r0.sobra)}</div><div class="hs">sobra por pedido, ${P(r0.sobra/r0.ticket)} do preço</div>${TBAR(r0)}${pq?`<div class="hq">${pq}</div>`:''}${sug?ALT(it):''}${ya>0?`<div class="hx">Com ${ra.ads.map(x=>x.s).join(' + ')}: <b>${R(ra.sobra)}</b> (+${R(ya)})</div>`:''}</div>
+ <div><div class="hero${r0.sobra<0?' neg':''}">${R(r0.sobra)}</div><div class="hs">sobra por pedido, ${P(r0.sobra/r0.ticket)} do preço${!sug&&S.app!=='if'?'<br>Como sai hoje: 93% dos pedidos com frete grátis.':''}</div>${TBAR(r0)}${pq?`<div class="hq">${pq}</div>`:''}${sug?ALT(it):''}${ya>0?`<div class="hx">Com ${ra.ads.map(x=>x.s).join(' + ')}: <b>${R(ra.sobra)}</b> (+${R(ya)})</div>`:''}</div>
  <div class="bar" role="img" aria-label="Para onde vai o dinheiro do pedido">${seg.map(s=>`<div style="width:${s[0]/tot*100}%;background:${s[1]}" title="${s[2]}"></div>`).join('')}</div>
  <div class="rc">${rows.map(x=>`<div><u style="background:${x[0]||'transparent'}"></u><span>${x[1]}</span><span>${x[2]}</span></div>`).join('')}</div>`,
  sh:`Vira desconto e frete: <b class="${r0.share>REGUA?'over':''}">${P(r0.share)}</b> do pedido. ${regua}${n?' <br>Precisa de <b>'+n.toFixed(1).replace('.',',')+' pedidos</b> assim para sobrar o mesmo que 1 sem desconto.':''}`};
