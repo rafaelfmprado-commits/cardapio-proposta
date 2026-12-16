@@ -495,7 +495,9 @@ function TETO1(x,marca,ph){
  P=Math.round(P*100)/100;
  const room=Math.min(TETO*P-cmv-F,REGUA*P-F)/(f*P);
  const d=Math.max(0,Math.min(Math.floor(room*100+1e-9),dh,50));
- x.ps=P;x.dsg=d;x.tk={k,F,ph,dh,room:Math.max(0,Math.floor(room*100+1e-9))};
+ let alt=null;if(F>0){let P2=Math.max(x.ps0,ph||0);if(P2<cmv/TETO-1e-9)P2=Math.ceil(cmv/TETO-0.9)+0.9;P2=Math.round(P2*100)/100;
+  const r2=Math.min(TETO*P2-cmv,REGUA*P2)/(f*P2);alt={P:P2,d:Math.max(0,Math.min(Math.floor(r2*100+1e-9),dh,50))}}
+ x.ps=P;x.dsg=d;x.tk={k,F,ph,dh,alt,room:Math.max(0,Math.floor(room*100+1e-9))};
 }
 function applyTeto(){
  for(const marca of ['usina','mesh']){
@@ -516,6 +518,7 @@ function PQ(it){
  else if(t.k==='regra')s=`Preço vai para ${R(it.ps)}, que põe o custo do lanche em até 30% do preço.`;
  else s='Mesmo preço de hoje.';
  if(it.dsg<t.dh)s+=it.dsg?` O desconto cai de ${t.dh}% para ${it.dsg}%, o máximo que cabe no teto.`:` O desconto de ${t.dh}% sai: não cabe no teto${t.F?' com o frete grátis':''}.`;
+ if(t.alt&&(t.alt.P!==it.ps||t.alt.d!==it.dsg))s+=` O que pesa é o frete grátis: se o cliente pagar o frete, fica ${R(t.alt.P)}${t.alt.d?' com '+t.alt.d+'% off':' sem desconto'}.`;
  const lata=it.refri&&D[S.m].semCocaSug;
  if(lata)s+=` A lata sai do combo e vira pergunta: o custo cai ${R(LATA)}.`;
  if(t.k==='mesmo'&&it.dsg>=t.dh&&!lata){noAdd=true;const rh=calc(it,'h');noAdd=false;
