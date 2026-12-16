@@ -351,6 +351,9 @@ const ENTS={'99':[
  {id:'ifp',t:'Motoboy da loja',s:'comissão 12% + R$ 10 por pedido',log:10,frete:0,com:0.12},
  {id:'ifi',t:'Entregador do iFood',s:'comissão 23%',log:0,frete:0,com:0.23}]};
 let ENT=ENTS['99'];
+// Média de out+nov/26, pedidos com entrega do 99 (export Dados do pedido): logística e frete grátis líquido pago pela loja
+const ENT99={usina:{log:7.15,frete:5.79},mesh:{log:5.98,frete:4.68}};
+function setEnt(m){const v=ENT99[m||S.m];ENTS['99'][0].log=v.log;ENTS['99'][0].frete=v.frete;ENTS['99'][1].log=v.log}
 function DM(){return S.app==='if'?DI[S.m]:D[S.m]}
 function APP(){return S.app==='if'?'iFood':'99'}
 
@@ -476,7 +479,7 @@ function WHY(){
  const k={dh:S.dh,ds:S.ds,sc:S.sc,app:S.app,ent:S.ent},E0=ENT;
  S.app='99';ENT=ENTS['99'];if(!ENT.some(x=>x.id===S.ent))S.ent='99fg';applyTeto();noAdd=true;
  const mb=D.mesh.items.find(x=>x.n==='Mesh Bacon'),ch=D.usina.items.find(x=>x.n==='Usina Cheddar');
- S.dh=0;const a=calc(mb,'h');S.ds=0;S.sc=true;const a2=calc(mb,'s');S.dh=ch.d;const b=calc(ch,'h');
+ setEnt('mesh');S.dh=0;const a=calc(mb,'h');S.ds=0;S.sc=true;const a2=calc(mb,'s');setEnt('usina');S.dh=ch.d;const b=calc(ch,'h');setEnt(k.m||S.m);
  Object.assign(S,k);ENT=E0;applyTeto();noAdd=false;
  const tt=a.sobra>b.sobra+1?'Por que a Mesh sobra mais por pedido que a Usina, se o custo dela é mais alto?':'Se o custo da Mesh é mais alto, por que ela sobra quase o mesmo que a Usina?';
  return `<b>${tt}</b>O custo da Mesh é alto <i>em proporção do preço</i>: com a lata grátis, o lanche pesa ${P(mb.cmv/mb.p)} do preço no Mesh Bacon, contra ${P(ch.cmv/ch.p)} no Usina Cheddar. Mas o que mais tira dinheiro do pedido é o desconto. No 99, quase todo combo da Mesh roda sem desconto, e os dois mais vendidos da Usina saem com desconto (no portal de 11/12, Cheddar com 30% off e Brie com 50%). Resultado no 99, com frete grátis: Mesh Bacon sobra ${R(a.sobra)}; Usina Cheddar com ${ch.d}% off sobra ${R(b.sobra)}.<br>No sugerido, a lata sai do combo e a bebida vira pergunta (Mesh Bacon, sem desconto, passa a sobrar ${R(a2.sobra)}), e preço e desconto seguem o teto de 30% de custo mais investimento.`;
@@ -487,7 +490,7 @@ const TETO=0.30;
 function TETO1(x,marca,ph){
  if(x.ps0===undefined){x.ps0=x.ps;x.dsg0=x.dsg}
  if(x.cmv==null||x.ad||x.ps0==null){x.ps=x.ps0;x.dsg=x.dsg0;x.tk=null;return}
- const e=ENT.find(z=>z.id===S.ent),F=e.frete,f=S.sub&&S.app!=='if'?0.8:1;
+ setEnt(marca);const e=ENT.find(z=>z.id===S.ent),F=e.frete,f=S.sub&&S.app!=='if'?0.8:1;
  const cmv=x.cmv-(x.refri&&D[marca].semCocaSug?LATA:0),dh=x.d||0;
  let P=Math.max(x.ps0,ph||0),k='mesmo';
  const Pmin=(cmv+F)/TETO;
@@ -499,12 +502,14 @@ function TETO1(x,marca,ph){
   const r2=Math.min(TETO*P2-cmv,REGUA*P2)/(f*P2);alt={P:P2,d:Math.max(0,Math.min(Math.floor(r2*100+1e-9),dh,50))}}
  x.ps=P;x.dsg=d;x.tk={k,F,ph,dh,alt,room:Math.max(0,Math.floor(room*100+1e-9))};
 }
-function applyTeto(){
+function applyTeto(){setEnt();
  for(const marca of ['usina','mesh']){
+  setEnt(marca);
   for(const x of D[marca].items)TETO1(x,marca,S.app==='if'?null:x.p);
   for(const x of DI[marca].items)TETO1(x,marca,S.app==='if'?x.p:null);
   for(const x of CAT[marca])TETO1(x,marca,S.app==='if'?x.pi:x.p);
  }
+ setEnt();
 }
 function TBAR(r){
  const c=r.cmv/r.p,v=r.inv/r.p,t=c+v,ok=t<=TETO+0.0005,mx=Math.max(0.9,t);
@@ -539,8 +544,8 @@ function col(it,lado){
   ...(r.com?[['var(--c-com)','Comissão do iFood ('+P(r.ec)+')',R(-r.com)]]:[]),
   ['var(--c-tax)','Taxa de pagamento do '+APP(),R(-r.taxa)],
   ...(()=>{const e=ENT.find(x=>x.id===S.ent);
-   if(e.frete)return [['var(--c-ent)','Entregador do 99 <small>(taxa de logística)</small>',R(-e.log)],['var(--c-ent)','Frete grátis que a loja banca <small>(R$ 6,99; o 99 paga R$ 2,00)</small>',R(-e.frete)]];
-   const nm={'99cp':'Entregador do 99 <small>(taxa de logística; o cliente paga o frete)</small>',prop:'Motoboy da loja',ifp:'Motoboy da loja',ifi:'Entregador do iFood <small>(já está nos 23% de comissão)</small>'}[e.id]||'Entrega';
+   if(e.frete)return [['var(--c-ent)','Entregador do 99 <small>(taxa de logística, média de out e nov)</small>',R(-e.log)],['var(--c-ent)','Frete grátis que a loja banca <small>(média de out e nov, já sem a parte do 99)</small>',R(-e.frete)]];
+   const nm={'99cp':'Entregador do 99 <small>(taxa de logística, média de out e nov; o cliente paga o frete)</small>',prop:'Motoboy da loja',ifp:'Motoboy da loja',ifi:'Entregador do iFood <small>(já está nos 23% de comissão)</small>'}[e.id]||'Entrega';
    return [['var(--c-ent)',nm,r.ent?R(-r.ent):'—']]})(),
   ['var(--c-cmv)','Custo do lanche'+(r.extra?' e dos adicionais':'')+(r.semCoca?' <small>(sem a Coca)</small>':''),R(-r.cmv)],
   ['', 'Sobra para a loja'+(r.extra?' com '+r.ads.map(x=>x.s).join(' + '):''), R(r.sobra)]];
@@ -583,7 +588,7 @@ function render(){
  renderAdd(it);
  if(it.novo){const ch=DM().items.find(z=>z.n==='Usina Cheddar'),o=S.dh;noAdd=true;const ns=calc(it,'s').sobra;S.dh=ch.d;const cs=calc(ch,'h').sobra;S.dh=o;noAdd=false;$('mo').innerHTML=`<strong>${R(ns)}</strong><p>sobram numa entrega só com a nova Dupla Cheddar. Quem pede 2 Cheddar separados hoje, com ${ch.d}% off, deixa ${R(2*cs)} e paga 2 entregas.</p>`}else if(!it.un||it.cmv==null){$('mo').innerHTML=`<strong>—</strong><p>${it.cmv==null?'Este item ainda não tem custo na ficha técnica.':'A venda deste item no '+APP()+' ainda não está separada por item aqui. A conta por pedido acima vale.'}</p>`}else{noAdd=true;const h=calc(it,'h');const s0=calc(it,'s');noAdd=false;const s=calc(it,'s'),y=s.sobra-s0.sobra,dif=(s0.sobra-h.sobra)*it.un+y*it.un/S.n;
  $('mo').innerHTML=`<strong>${(dif>=0?'+':'')+Rk(dif)}</strong><p>por mês nas ${DM().lojas} lojas, só neste item, se o sugerido vender as mesmas ${it.un.toLocaleString('pt-BR')} unidades de hoje${y?' e 1 em cada '+S.n+' pedidos levar os adicionais marcados':''}.</p>`;}
- $('prem').textContent='Custo do lanche pela ficha técnica de nov/26 ('+R(it.cmv??0)+(it.refri?', já com batata, Coca de R$ 3,30 e embalagem':', já com embalagem')+'). '+(S.app==='if'?'iFood: comissão de 12% com motoboy da loja e 23% com entregador do iFood, mais taxa de transação de 3,2%, como na conciliação oficial de nov/26. Comissão e taxa calculadas sobre o valor do pedido depois do desconto da loja. Frete grátis, cupom e anúncio não entram aqui: em nov, somando tudo, a Usina investiu cerca de R$ 9 por pedido no iFood. Régua de 7%: desconto pago pela loja até R$ 4 a 5 por pedido.':'Comissão do 99 hoje é 0%; só entra a taxa de pagamento de 3,2%. Entrega da 99: R$ 4,49 por pedido, e o frete grátis custa R$ 6,99, dos quais a 99 paga R$ 2,00. Régua de 7%: em burger com ticket perto de R$ 60 a 70, desconto e frete pagos pela loja não deveriam passar de R$ 4 a 5 por pedido.');
+ $('prem').textContent='Custo do lanche pela ficha técnica de nov/26 ('+R(it.cmv??0)+(it.refri?', já com batata, Coca de R$ 3,30 e embalagem':', já com embalagem')+'). '+(S.app==='if'?'iFood: comissão de 12% com motoboy da loja e 23% com entregador do iFood, mais taxa de transação de 3,2%, como na conciliação oficial de nov/26. Comissão e taxa calculadas sobre o valor do pedido depois do desconto da loja. Frete grátis, cupom e anúncio não entram aqui: em nov, somando tudo, a Usina investiu cerca de R$ 9 por pedido no iFood. Régua de 7%: desconto pago pela loja até R$ 4 a 5 por pedido.':'Comissão do 99 hoje é 0%; só entra a taxa de pagamento de 3,2%. Entrega do 99 pela média de out e nov/26 nos pedidos com entrega do 99: '+(S.m==='usina'?'R$ 7,15 de logística e R$ 5,79 de frete grátis pago pela loja (já sem a parte do 99)':'R$ 5,98 de logística e R$ 4,68 de frete grátis pago pela loja (já sem a parte do 99)')+'. Frete grátis entra no teto de 30% do sugerido. Régua de 7%: em burger com ticket perto de R$ 60 a 70, desconto e frete pagos pela loja não deveriam passar de R$ 4 a 5 por pedido.');
 }
 
 const OUT={
