@@ -538,7 +538,10 @@ function col(it,lado){
   ['var(--c-desc)',(r.d?'Desconto de '+P(r.d):'Sem desconto')+(r.dev?' <small>(a 99 devolve '+R(r.dev)+')</small>':''),r.loja?R(-r.loja):'—'],
   ...(r.com?[['var(--c-com)','Comissão do iFood ('+P(r.ec)+')',R(-r.com)]]:[]),
   ['var(--c-tax)','Taxa de pagamento do '+APP(),R(-r.taxa)],
-  ['var(--c-ent)','Entrega'+(ENT.find(x=>x.id===S.ent).frete?' <small>(inclui frete grátis R$ 4,99)</small>':''),r.ent?R(-r.ent):'—'],
+  ...(()=>{const e=ENT.find(x=>x.id===S.ent);
+   if(e.frete)return [['var(--c-ent)','Entregador do 99 <small>(taxa de logística)</small>',R(-e.log)],['var(--c-ent)','Frete grátis que a loja banca <small>(R$ 6,99; o 99 paga R$ 2,00)</small>',R(-e.frete)]];
+   const nm={'99cp':'Entregador do 99 <small>(taxa de logística; o cliente paga o frete)</small>',prop:'Motoboy da loja',ifp:'Motoboy da loja',ifi:'Entregador do iFood <small>(já está nos 23% de comissão)</small>'}[e.id]||'Entrega';
+   return [['var(--c-ent)',nm,r.ent?R(-r.ent):'—']]})(),
   ['var(--c-cmv)','Custo do lanche'+(r.extra?' e dos adicionais':'')+(r.semCoca?' <small>(sem a Coca)</small>':''),R(-r.cmv)],
   ['', 'Sobra para a loja'+(r.extra?' com '+r.ads.map(x=>x.s).join(' + '):''), R(r.sobra)]];
  const base0=sobraSemDesc(it,lado), n=r0.sobra>0&&r0.d>0?base0/r0.sobra:null;
