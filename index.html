@@ -58,6 +58,12 @@ main{padding-block:24px 40px}
 .pr strong{font-size:15px}
 .tag{display:inline-block;background:var(--c-desc);color:#fff;border-radius:6px;font-size:13px;padding:0 6px;font-weight:600;margin-top:2px}
 .tag.up{background:var(--c-cmv);color:#1E1D19}
+.tag.p10{background:#F9DCA4;color:#1E1D19}
+.tag.nv{background:#DCEBDD;color:#1E1D19}
+.it.ad{cursor:default;opacity:.92}
+.st.nv{background:#DCEBDD;color:#1E1D19}
+.st.ok{background:var(--soft);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.st.cv{background:#F9DCA4;color:#1E1D19}
 .tag.dv{background:transparent;color:inherit;border:1px solid currentColor;font-weight:500}
 .why{margin:10px 0 0;padding:12px 14px;border-left:3px solid var(--c-cmv);background:rgba(127,127,127,.08);border-radius:6px;font-size:15px;line-height:1.5}
 .why b{display:block;margin-bottom:4px}
@@ -273,6 +279,14 @@ footer{font-size:13px;color:var(--mute);padding-block:0 30px}
   </div>
  </div>
 </section>
+<section class="band out" aria-labelledby="p-t">
+ <div class="wrap">
+  <h2 id="p-t">Cardápio Usina +10 e o que vende hoje</h2>
+  <p id="p-p"></p>
+  <div class="ok" id="p-k"></div>
+  <div class="ol" id="p-l"></div>
+ </div>
+</section>
 <section class="band out" aria-labelledby="o-t">
  <div class="wrap">
   <h2 id="o-t">O que sai do cardápio, e por quê</h2>
@@ -398,16 +412,36 @@ const TABS=['Os mais pedidos','Combos','Pra dividir','Burgers','Pra acompanhar',
 const TMAP={'Para dividir':'Pra dividir','Porções':'Pra acompanhar','Sobremesas':'Pra acompanhar'};
 for(const m in CAT)for(const x of CAT[m])x.t=TMAP[x.t]||x.t;
 // Cardápio enxuto: vendas de out+nov/26 somando 99 e iFood (curva ABC). Menos de 30 na rede em 61 dias sai; de 30 a 100 fica marcado como dúvida.
-const SAI={usina:['Combos|Big Usina Duplo','Combos|Camembacon','Combos|Falafel','Combos|La Croqueta','Combos|Pulled Pork BBQ','Combos|Usina Veggie','Burgers|Big Usina Duplo','Burgers|Camembacon','Burgers|Falafel','Burgers|La Croqueta','Burgers|Pulled Pork BBQ','Burgers|Usina Veggie','Pra acompanhar|Batata pulled BBQ (serve 2)'],
+const SAI={usina:['Combos|Big Usina Duplo','Combos|Camembacon','Combos|Falafel','Combos|La Croqueta','Combos|Pulled Pork BBQ','Burgers|Big Usina Duplo','Burgers|Camembacon','Burgers|Falafel','Burgers|La Croqueta','Burgers|Pulled Pork BBQ','Pra acompanhar|Batata pulled BBQ (serve 2)'],
  mesh:['Combos|Double Mesh Salad Bacon','Combos|Mesh Chicken','Burgers|Double Mesh Bacon','Burgers|Double Mesh Cheese','Burgers|Double Mesh Salad Bacon','Burgers|Mesh Chicken','Burgers|Mesh Chicken Bacon','Burgers|Mesh Chicken Salad','Burgers|Mesh Chicken Salad Bacon','Burgers|Mesh Salad','Pra acompanhar|Batata cheddar e bacon','Pra acompanhar|Chicken Supreme 6 unidades','Pra acompanhar|Chicken Supreme 8 unidades','Pra acompanhar|Mesh Balls de costela (6 unidades)','Pra acompanhar|Mesh Balls de frango (6 unidades)','Pra acompanhar|Milkshake de Nutella (300 ml)','Pra acompanhar|Milkshake de morango (300 ml)','Pra acompanhar|Pudim no copo (145 g)','Bebidas|Fanta Laranja lata 350 ml','Bebidas|Fanta Uva lata 350 ml','Bebidas|Schweppes Citrus lata 350 ml','Bebidas|Água tônica lata 350 ml','Bebidas|H2OH! Limão 500 ml']};
 const DUV={usina:{'Combos|Patty Melt Duplo':80,'Burgers|Patty Melt Duplo':54,'Burgers|Quarteiraço Duplo':35,'Pra acompanhar|Usina Ball de frango (6 unidades)':96,'Pra acompanhar|Milkshake de morango (300 ml)':65,'Bebidas|Chá Mate natural':41,'Bebidas|H2OH! Limão 500 ml':36,'Bebidas|Suco Del Valle uva 290 ml':48,'Bebidas|Água com gás 500 ml':29,'Bebidas|Água sem gás 500 ml':14},
  mesh:{'Combos|Double Mesh Bacon':69,'Combos|Double Mesh Salad':54,'Combos|Mesh Chicken Bacon':38,'Pra dividir|Mesh Galera':31,'Burgers|Double Mesh Salad':38,'Burgers|Mesh Cheese':46,'Burgers|Mesh Salad Bacon':60,'Bebidas|Guaraná Antarctica lata 350 ml':22,'Bebidas|Guaraná Antarctica Zero lata 350 ml':24,'Bebidas|Água com gás 500 ml':17,'Bebidas|Água sem gás 500 ml':8}};
 for(const m in CAT){CAT[m]=CAT[m].filter(x=>!SAI[m].includes(x.t+'|'+x.n));for(const x of CAT[m]){const u=DUV[m][x.t+'|'+x.n];if(u)x.duv=u}}
 CAT.usina.unshift({t:'Pra dividir',n:'Dupla Cheddar',c:'2 Usina Cheddar + batata cheddar e bacon',p:109.90,ps:109.90,pi:109.90,cmv:33.40,refri:0,d:0,bg:1,novo:1,obs:'Versão nova da Dupla Usina Cheddar, que já existe em 7 lojas: 2 Usina Cheddar + fritas + Chicken Supreme + 4 molhos, R$ 150,90 com 30% off (R$ 105,63) no 99 e no iFood em 11/12, 168 vendas em out e nov. A versão nova troca fritas e Chicken Supreme pela batata cheddar e bacon, a R$ 109,90 sem desconto. Preço e custo de exemplo (2 burgers da ficha + batata cheddar e bacon + embalagem).'});
+// Usina +10 (deck da franqueadora, 16/12). Vendas = out+nov/26, 99 + iFood, 10 lojas (curva ABC).
+const P10={'Combos|Big Usina':['sai',145],'Burgers|Big Usina':['sai',227],'Combos|Chicken BBQ':['sai',201],'Burgers|Chicken BBQ':['sai',105],
+ 'Combos|Mr. Gorgon 2.0':['sai',518],'Burgers|Mr. Gorgon 2.0':['sai',343],'Pra acompanhar|Batata cheddar e bacon (serve 2 a 3)':['sai',209],
+ 'Pra acompanhar|Usina Ball de croquete (6 unidades)':['sai',207],'Pra acompanhar|Usina Ball de frango (6 unidades)':['ok_sai',98],'Pra acompanhar|Milkshake de morango (300 ml)':['ok_sai',65],
+ 'Combos|Usina Brie':['fora',1903],'Pra dividir|Dupla Quarteiraço':['fora',1654],'Pra dividir|Dupla Termo Salad':['fora',164],'Pra dividir|Dupla Usina Cheddar':['fora',168],
+ 'Combos|Usina Veggie':['veg',10],'Burgers|Usina Veggie':['veg',11],'Combos|Cheeseburger':['dest',234],
+ 'Combos|Patty Melt Duplo':['fica',80],'Burgers|Patty Melt Duplo':['fica',54],'Combos|Quarteiraço Duplo':['fica',130],'Burgers|Quarteiraço Duplo':['fica',35]};
+function K10(it){return (it.t||(/^Dupla/.test(it.n)?'Pra dividir':(it.burg?'Burgers':'Combos')))+'|'+it.n}
+function TAG10(it){if(S.m!=='usina')return '';const x=P10[K10(it)];if(!x)return '';const u=x[1].toLocaleString('pt-BR');
+ return {sai:'<span class="tag p10">dúvida: sai no Usina +10, mas vendeu '+u+'</span>',ok_sai:'<span class="tag dv">sai no Usina +10 (vendeu '+u+')</span>',
+ fora:'<span class="tag p10">dúvida: fora da lista do Usina +10, vendeu '+u+'</span>',pouco:'<span class="tag p10">dúvida: fica no Usina +10, mas vendeu só '+u+'</span>',
+ dest:'<span class="tag p10">destaque no Usina +10, vendeu '+u+'</span>',fica:'<span class="tag dv">fica no Usina +10 ('+u+' vendas)</span>',veg:'<span class="tag dv">fica no Usina +10: única opção sem carne</span>'}[x[0]]}
+const NOVO10=[
+ {t:'Burgers',n:'Smash Onion BBQ',c:'Smash com onion rings e barbecue. Simples ou duplo.'},
+ {t:'Burgers',n:'Cheeseburger duplo',c:'O Cheeseburger com duas carnes.'},
+ {t:'Burgers',n:'Bacontime duplo',c:'O Bacontime com duas carnes.'},
+ {t:'Pra acompanhar',n:'Fritas temperadas',c:'A batata com o sal da casa. Hoje é batata frita comum.'},
+ {t:'Pra acompanhar',n:'Onion rings',c:'Anéis de cebola empanados.'},
+ {t:'Pra acompanhar',n:'Gouda com geleia de pimenta',c:'Gouda empanado com a geleia de pimenta do Brie.'}];
+for(const x of NOVO10)CAT.usina.push({...x,p:null,ps:null,pi:null,cmv:null,refri:0,d:0,bg:x.t==='Burgers'?1:0,ad:1});
 const VOZ={usina:{'Usina Cheddar':'O mais pedido da casa. Blend de 150 g, cheddar, bacon em cubos, cebola caramelizada e maionese de alho.','Usina Brie':'Brie derretido, geleia de pimenta e bacon. Vem com batata e molho da casa.','Dupla Quarteiraço':'Dois Quarteiraços, batata, Chicken Supreme e 4 molhos. Pra dividir sem briga.','Quarteiraço':'Smash com cheddar, cebola, picles, ketchup e mostarda. O clássico, do jeito certo.','Trem Arretado':'Blend de 150 g, muçarela, bacon, couve crocante e melado de cana. Arretado mesmo.','Bacontime':'Blend de 150 g, muçarela, bacon de verdade e barbecue. Hora do bacon.','Termo Salad':'Blend de 150 g, muçarela, alface, tomate e cebola roxa. O fresquinho da casa.','Mr. Gorgon 2.0':'Gorgonzola, melado de cana e cebola crispy. Pra quem gosta de queijo forte.','Cheeseburger':'Blend de 150 g, muçarela e maionese de alho. Simples e bem feito.','Dupla Cheddar':'Dois Usina Cheddar e uma batata cheddar e bacon. Uma entrega, dois felizes.'},
  mesh:{'Double Mesh Salad Bacon Turbinado':'Duas carnes smash, cheddar dobrado, bacon e salada. Vem com batata e molho Mesh.','Mesh Bacon':'Smash, cheddar, bacon e maionese Mesh.','Mesh Cheese':'Smash, cheddar e maionese Mesh. Direto ao ponto.','Mesh Salad':'Smash, cheddar, alface, tomate e maionese Mesh.','Mesh Salad Bacon':'Smash, cheddar, bacon, alface, tomate e maionese Mesh.','Double Mesh Cheese':'Duas carnes smash e cheddar em dobro.','Double Mesh Bacon':'Duas carnes smash, cheddar em dobro e bacon.'}};
 function DESC(it,semCoca){const v=VOZ[S.m][it.n];if(!v||(S.v!=='sug'))return semCoca?it.c.replace(' + Coca',''):it.c;return v+(it.refri?(semCoca?' Com batata.':' Com batata e Coca.'):'')}
-function CATL(){return CAT[S.m].filter(x=>S.app!=='if'||x.pi).map(x=>S.app==='if'?{...x,p:x.pi}:x)}
+function CATL(){return CAT[S.m].filter(x=>S.app!=='if'||x.pi||x.ad).map(x=>S.app==='if'?{...x,p:x.pi}:x)}
 function CUR(){return S.src==='C'?CATL()[S.i]:DM().items[S.i]}
 function TIT(it){return it.n+((it.refri||(it.c||'').startsWith('Burger +')||(it.c||'').includes('burgers'))&&!/^Dupla/.test(it.n)?' combo':'')}
 function renderList(){
@@ -423,14 +457,15 @@ function renderList(){
   $('list').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a;S.add.has(k)?S.add.delete(k):S.add.add(k);const y=$('list').querySelector('.bd').scrollTop;render();$('list').querySelector('.bd').scrollTop=y});
   return;
  }
- $('list').innerHTML=banner+'<div class="chips" role="tablist">'+TABS.map(t=>`<button role="tab" data-t="${t}" aria-selected="${S.tab===t}">${t}</button>`).join('')+'</div><div class="cat">'+S.tab+'</div>'+(S.tab==='Os mais pedidos'?m.items:CATL().filter(x=>x.t===S.tab&&(!x.novo||sug)&&!(sug&&x.n==='Dupla Usina Cheddar'))).map((it0,i0)=>{
+ $('list').innerHTML=banner+'<div class="chips" role="tablist">'+TABS.map(t=>`<button role="tab" data-t="${t}" aria-selected="${S.tab===t}">${t}</button>`).join('')+'</div><div class="cat">'+S.tab+'</div>'+(S.tab==='Os mais pedidos'?m.items:CATL().filter(x=>x.t===S.tab&&(!(x.novo||x.ad)||sug)&&!(sug&&x.n==='Dupla Usina Cheddar')&&!(sug&&S.m==='usina'&&(P10[K10(x)]||[])[0]==='ok_sai'))).map((it0,i0)=>{
+  if(it0.ad)return `<div class="it ad"><span><b>${it0.n}</b><i>${it0.c}</i><span class="pp">Preço a definir</span><br><span class="tag nv">novo no Usina +10</span> <span class="tag dv">sem ficha técnica e sem venda</span></span><span class="th">${it0.bg===0?'':burger}</span></div>`;
   const ai=S.tab==='Os mais pedidos'?i0:(it0.t!=='Burgers'?m.items.findIndex(z=>z.n===it0.n):-1),A=ai>=0,it=A?m.items[ai]:it0,i=A?ai:CATL().findIndex(z=>z.n===it0.n&&z.t===it0.t&&z.c===it0.c),me=A?S.src==='A'&&i===S.i:S.src==='C'&&i===S.i;
   const p=sug?it.ps:it.p,d=sug?(me?S.ds:(it.dsg??it.d)):it.d;
   const semCoca=sug&&it.refri&&(me?S.sc:m.semCocaSug);
   const comp=semCoca?it.c.replace(' + Coca',''):it.c;
   const fin=p*(1-d/100);
-  const tags=[it.novo?'<span class="tag up">nova versão</span>':'',d?'<span class="tag">'+d+'% off</span>':'',sug&&it.ps>it.p?'<span class="tag up">preço novo</span>':'',semCoca?'<span class="tag up">bebida à parte</span>':'',it.duv?'<span class="tag dv">dúvida: '+it.duv+' vendas em out e nov</span>':''].join(' ');
-  return `<button class="it" data-i="${i}" data-s="${A?'A':'C'}" aria-current="${me}"><span><b>${it.n}</b><i>${DESC(it,semCoca)}</i><span class="pp">${R(fin)}${d?'<s>'+R(p)+'</s>':''}</span><br>${tags}</span><span class="th">${it.bg===0?'':burger}</span></button>`}).join('')+'<div class="src">'+(S.app==='if'?'Preços do iFood. ':'Preços do 99 no portal em 11/12 (o mais comum na rede). ')+(S.tab==='Os mais pedidos'?'':'Cardápio enxuto: saiu o que vendeu menos de 30 vezes na rede em out e nov (99 + iFood), mais La Croqueta, Camembacon e Pulled Pork. "Dúvida" = vendeu de 30 a 100.')+'</div>'+(S.tab!=='Os mais pedidos'?'':'<div class="no" style="margin:14px">'+String(m.items.reduce((a,x)=>a+x.sh,0)).replace('.',',').slice(0,4)+'% da venda no '+APP()+' está nestes itens ('+m.vendas+').</div>');
+  const tags=[it.novo?'<span class="tag up">nova versão</span>':'',d?'<span class="tag">'+d+'% off</span>':'',sug&&it.ps>it.p?'<span class="tag up">preço novo</span>':'',semCoca?'<span class="tag up">bebida à parte</span>':'',TAG10(it)||(it.duv?'<span class="tag dv">dúvida: '+it.duv+' vendas em out e nov</span>':'')].join(' ');
+  return `<button class="it" data-i="${i}" data-s="${A?'A':'C'}" aria-current="${me}"><span><b>${it.n}</b><i>${DESC(it,semCoca)}</i><span class="pp">${R(fin)}${d?'<s>'+R(p)+'</s>':''}</span><br>${tags}</span><span class="th">${it.bg===0?'':burger}</span></button>`}).join('')+'<div class="src">'+(S.app==='if'?'Preços do iFood. ':'Preços do 99 no portal em 11/12 (o mais comum na rede). ')+(S.tab==='Os mais pedidos'?'':'Cardápio enxuto: saiu o que vendeu menos de 30 vezes na rede em out e nov (99 + iFood), mais La Croqueta, Camembacon e Pulled Pork. "Dúvida" = vendeu de 30 a 100.'+(S.m==='usina'?' Etiquetas do Usina +10: vendas de out e nov/26 somando 99 e iFood, nas 10 lojas. Itens novos do +10 aparecem no sugerido com preço a definir.':''))+'</div>'+(S.tab!=='Os mais pedidos'?'':'<div class="no" style="margin:14px">'+String(m.items.reduce((a,x)=>a+x.sh,0)).replace('.',',').slice(0,4)+'% da venda no '+APP()+' está nestes itens ('+m.vendas+').</div>');
  $('list').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
  $('list').querySelectorAll('.it').forEach(b=>b.onclick=()=>{S.i=+b.dataset.i;S.src=b.dataset.s;pick();S.sheet=true;render();$('list').scrollTop=0;});
 }
@@ -480,7 +515,7 @@ function render(){
  $('b-usina').setAttribute('aria-pressed',S.m==='usina');$('b-mesh').setAttribute('aria-pressed',S.m==='mesh');
  $('v-hoje').setAttribute('aria-pressed',S.v==='hoje');$('v-sug').setAttribute('aria-pressed',S.v==='sug');
  $('logo').innerHTML=S.m==='usina'?`<img src="${LOGO}" alt="Usina Burger">`:'<div class="wm">MESH<small>BURGUER</small></div>';
- renderList();renderOut();renderExt();
+ renderList();renderP10();renderOut();renderExt();
  {const w=WHY();$('why').hidden=!w;$('why').innerHTML=w;}
  $('d-nome').textContent=TIT(it);
  $('d-sub').textContent=(it.c?it.c+'. ':'')+(it.un?'Vende '+it.un.toLocaleString('pt-BR')+' por mês no '+APP()+', nas '+m.lojas+' lojas. ':'Fora dos que mais vendem no '+APP()+'. ')+(it.cmv==null?'Custo ainda sem ficha técnica, então a conta não fecha. ':'')+(it.obs||'');
@@ -503,17 +538,17 @@ function render(){
 }
 
 const OUT={
- usina:{tot:771320,ini:'Usina no 99, vendas de out e nov/26 (10 lojas). Sai o que já saiu da rede, o que repete outro item, prende o desconto no nome ou quase não vende (menos de 30 vendas na rede em 2 meses, somando 99 e iFood). O resto do cardápio fica.',rows:[
+ usina:{tot:771320,ini:'Proposta da consultoria de 15/12, antes do Usina +10 (a lista acima manda). Usina no 99, vendas de out e nov/26 (10 lojas). Sai o que já saiu da rede, o que repete outro item, prende o desconto no nome ou quase não vende (menos de 30 vendas na rede em 2 meses, somando 99 e iFood). O resto do cardápio fica.',rows:[
   {st:'sai',n:'La Croqueta, Camembacon e Pulled Pork (burger, combo e batata pulled)',un:307,fat:null,lab:'vendas em out e nov, 99 + iFood',lj:'já saíram do cardápio da rede',w:'Já saíram da rede, mas ainda apareciam na base de preços e na ficha técnica. Saem também desta página.'},
-  {st:'sai',n:'Big Usina Duplo, Falafel e Usina Veggie (burger e combo)',un:96,fat:null,lab:'vendas em out e nov, 99 + iFood',lj:'somando as 10 lojas',w:'Cada um vendeu menos de 30 vezes em 2 meses na rede toda, somando os dois apps. Menos de 1 venda por loja por mês.'},
+  {st:'sai',n:'Big Usina Duplo e Falafel (burger e combo)',un:74,fat:null,lab:'vendas em out e nov, 99 + iFood',lj:'somando as 10 lojas',w:'Cada um vendeu menos de 30 vezes em 2 meses na rede toda, somando os dois apps. Menos de 1 venda por loja por mês.'},
   {st:'sai',n:'Quartetos com 30% off (Quarteiraço, Bacontime, Cheddar e Termo Salad)',un:97,fat:13941.2,lj:'no cardápio de 7 a 9 lojas',w:'O desconto está preso no nome do item. Desconto passa a ser ligado e desligado na promoção do app, sem mexer no cardápio. No iFood saem os mesmos 4.'},
   {st:'sai',n:'Termo Bacon Turbinado + batata + molho',un:20,fat:1322.7,lj:'vendeu em 7 lojas',w:'20 vendas em 2 meses: menos de 2 por loja por mês. Ocupa espaço no cardápio sem vender.'},
   {st:'sai',n:'Dupla Bacontime e Dupla Termo Bacon',un:3,fat:454.6,lj:'no cardápio de 7 lojas',w:'3 vendas em 2 meses. Ficam a Dupla Quarteiraço, a Dupla Termo Salad e a Dupla Cheddar, que vendem.'},
   {st:'sai',n:'Itens repetidos na mesma loja',un:null,fat:null,lj:'22 casos no 99',w:'O mesmo item aparece duas vezes (ex.: Combo Casalzão e Usina Kids). Fica um só, e a venda dos dois passa a somar no mesmo item.'},
-  {st:'dec',n:'Usina PCQ + molho com 50% off',un:327,fat:13233.8,lj:'vendeu em 9 lojas',w:'Vende bem (13º em quantidade), mas não tem ficha técnica. Sem o custo não dá para saber se sobra dinheiro com 50% off. Fica ou sai quando a ficha chegar.'},
-  {st:'dec',n:'Romeu e Julieta, Iguassuino e Super Quarteiraço (burger e combo)',un:49,fat:2507.8,lj:'em 2 a 5 lojas',w:'Especiais de poucas lojas e sem ficha técnica. A franqueadora decide se viram item da rede ou saem.'},
-  {st:'dec',n:'Patty Melt Duplo, Quarteiraço Duplo, Usina Ball de frango, milkshake de morango, Chá Mate natural, H2OH, suco de uva e águas',un:null,fat:null,lj:'30 a 100',w:'Venderam de 30 a 100 vezes em 2 meses, na rede toda. Ficam na página marcados como dúvida. Água fica de qualquer jeito: é bebida básica.'},
-  {st:'dec',n:'Combos de montar e especiais parados (Solteiro Premium, Mounjaro, Night, Cogubacon)',un:1,fat:63.41,lj:'1 loja cada',w:'1 venda em 2 meses, somando todos. No combo de montar o preço sai das escolhas, e assim não dá para ter preço igual na rede.'}]},
+  {st:'sai',n:'Usina PCQ + molho com 50% off',un:327,fat:13233.8,lj:'vendeu em 9 lojas',w:'Vende bem (13º em quantidade), mas não tem ficha técnica. Não está no cardápio Usina +10: sai (decidido em 16/12).'},
+  {st:'sai',n:'Romeu e Julieta, Iguassuino e Super Quarteiraço (burger e combo)',un:49,fat:2507.8,lj:'em 2 a 5 lojas',w:'Especiais de poucas lojas. Não estão no cardápio Usina +10: saem (decidido em 16/12).'},
+  {st:'dec',n:'Patty Melt Duplo, Quarteiraço Duplo, Usina Ball de frango, milkshake de morango, Chá Mate natural, H2OH, suco de uva e águas',un:null,fat:null,lj:'30 a 100',w:'Com o Usina +10: Patty Melt Duplo e Quarteiraço Duplo ficam (todo smash tem opção dupla); Usina Ball de frango e milkshake de morango saem. Chá Mate natural, H2OH, suco de uva e águas seguem como dúvida: o +10 não fala de bebida. Água fica de qualquer jeito.'},
+  {st:'sai',n:'Combos de montar e especiais parados (Solteiro Premium, Mounjaro, Night, Cogubacon)',un:1,fat:63.41,lj:'1 loja cada',w:'1 venda em 2 meses, somando todos. No combo de montar o preço sai das escolhas, e assim não dá para ter preço igual na rede.'}]},
  mesh:{tot:220470,k:[['53%','da venda no 99 vem de combos com a lata grátis dentro'],['0','vendas em 60 dias nos 3 itens que a franqueadora decide']],ini:'Mesh no 99, vendas de out e nov/26 (10 lojas). O que sai aqui é quase todo item sem venda, mais a lata grátis de dentro do combo.',rows:[
   {st:'sai',n:'Coca grátis dentro do combo',un:2719,fat:116745,lj:'em 12 combos',w:'A lata custa R$ 3,30 e leva o combo a 33% a 35% de custo. O combo fica burger + batata pelo mesmo preço, e a bebida vira pergunta: + R$ 5,90. O custo volta para 26% a 28%.',lab:'combos vendidos com lata'},
   {st:'sai',n:'Mesh Chicken (todas as versões), Double Mesh Salad Bacon, e os avulsos Double Bacon, Double Cheese e Mesh Salad',un:152,fat:null,lab:'vendas em out e nov, 99 + iFood',lj:'somando as 10 lojas',w:'Cada um vendeu menos de 30 vezes em 2 meses na rede, somando os dois apps. Quem compra Mesh compra combo.'},
@@ -534,6 +569,32 @@ function renderExt(){const e=(S.app==='if'?EXTI:EXT)[S.m];$('x-t').textContent=e
  $('x-k').innerHTML=e.k.map(k=>`<div class="kp"><strong>${k[0]}</strong><span>${k[1]}</span></div>`).join('');
  const mx=Math.max(...BENCH.flatMap(b=>[b[1],b[2]]));
  $('x-b').innerHTML=BENCH.map(b=>`<div class="br"><span>${b[0]}</span><div class="tr"><div style="width:${b[1]/mx*100}%;background:var(--c-add)"></div><div style="width:${Math.max(b[2]/mx*100,0.5)}%;background:var(--c-tax)"></div></div><em>${String(b[1]).replace('.',',')}<br>${b[2]?String(b[2]).replace('.',','):'não tem'}</em></div>`).join('');}
+const P10R={tot:1598509,rows:[
+ {st:'cv',n:'Usina Brie do 99 (burger + batata + molho)',un:1903,fat:155465,w:'Não aparece na lista. É o 2º item da Usina no 99, com 20% da venda de lá. Confirmar se o Queijo Brie do +10 inclui essa versão.'},
+ {st:'cv',n:'Dupla Quarteiraço',un:1654,fat:146850,w:'Não aparece na lista. É o 3º item no 99 e o 2º no iFood. Confirmar que fica.'},
+ {st:'cv',n:'Mr. Gorgon 2.0 (burger e combo)',un:861,fat:50800,w:'Sai no +10. No iFood vendeu 729 e o combo é o 8º item da Usina lá. Decidir se sai dos dois apps ou acompanhar para onde a venda vai.'},
+ {st:'cv',n:'Combos de 2 e 3 clássicos (Família, Casalzão e parecidos)',un:460,fat:41993,w:'Não aparecem na lista. Vendem no iFood (409). Na nossa proposta viram Dupla Clássica e Família, com preço fixo.'},
+ {st:'cv',n:'Big Usina (burger, combo e duplo)',un:409,fat:22236,w:'Sai no +10. Quase toda a venda é no iFood (367).'},
+ {st:'cv',n:'Duplas Usina Cheddar e Termo Salad',un:332,fat:37482,w:'Não aparecem na lista. A Dupla Cheddar que sugerimos é a versão nova da Dupla Usina Cheddar.'},
+ {st:'ok',n:'Usina PCQ + molho',un:327,fat:13234,w:'Sai: não está no +10. Só existia no 99.'},
+ {st:'cv',n:'Chicken BBQ (burger e combo)',un:306,fat:16353,w:'Sai no +10. O Usina Chicken fica e pode herdar essa venda.'},
+ {st:'cv',n:'Usina Ball de croquete',un:207,fat:6889,w:'Sai no +10 para tirar uma receita da cozinha. Vendeu 207, o dobro da de frango, que sai sem discussão.'},
+ {st:'ok',n:'Super Quarteiraço, Iguassuino e Romeu e Julieta',un:403,fat:20870,w:'Saem: não estão no +10. O Quarteiraço duplo do +10 cobre quem pedia o Super.'},
+ {st:'cv',n:'Batata cheddar e bacon',un:209,fat:9272,w:'Sai no +10. A Dupla Cheddar que sugerimos usa essa batata: se ela sai, a dupla precisa de outro acompanhamento.'},
+ {st:'cv',n:'Combo Cheeseburger em destaque',un:234,fat:null,w:'O +10 põe o combo Cheeseburger em destaque. Ele vendeu 16 no 99. O combo mais vendido é o Usina Cheddar no 99 (4.934) e o Quarteiraço no iFood (1.408). O destaque de cada app sai do que mais vende nele.',lab:'combos vendidos'},
+ {st:'ok',n:'Usina Veggie (burger e combo)',un:21,fat:1264,w:'Fica no +10 por ser a única opção sem carne da rede. Vende pouco (menos de 1 por loja por mês), e a escolha não é pela venda.'},
+ {st:'nv',n:'Smash Onion BBQ (simples e duplo), Cheeseburger duplo e Bacontime duplo',un:null,w:'Burgers novos do +10. Ainda não têm ficha técnica nem venda, então o preço fica a definir. Não lançar sem o preço da franqueadora.'},
+ {st:'nv',n:'Fritas temperadas, onion rings e gouda com geleia de pimenta',un:null,w:'Entradas novas do +10. Hoje a loja vende batata frita comum (1.178 vendas avulsas em out e nov). Sem ficha técnica: preço a definir.'},
+ {st:'ok',n:'Usina Cheddar, Quarteiraço, Termo Salad, Trem Arretado, Bacontime, Queijo Brie, Cheeseburger, Patty Melt, Usina Chicken, Kids, Chicken Supreme, batata, pudim e milk-shake de Nutella',un:18739,fat:989335,w:'Ficam no +10 e vendem. O Quarteiraço e o Patty Melt duplos também ficam: o +10 dá opção dupla a todo smash. Com o Usina Veggie, são 62% da venda.'},
+ {st:'ok',n:'Milk-shake de morango e Usina Ball de frango',un:163,fat:5191,w:'Saem no +10, e a venda confirma. La Croqueta, Camembacon e Pulled Pork já tinham saído da rede.'}]};
+function renderP10(){
+ if(S.m!=='usina'){$('p-p').textContent='O Usina +10 vale só para a Usina. A Mesh segue a proposta abaixo.';$('p-k').innerHTML='';$('p-l').innerHTML='';return}
+ const o=P10R,pc=v=>(v/o.tot*100).toFixed(1).replace('.',',')+'%';
+ $('p-p').textContent='Cada item da lista que a franqueadora mandou em 16/12, cruzado com a venda de out e nov/26 nas 10 lojas, somando 99 e iFood. A venda está a preço de cardápio, antes do desconto. Os itens em amarelo pedem conversa antes de ir para os apps.';
+ $('p-k').innerHTML=`<div class="kp"><strong>62%</strong><span>da venda está nos itens que o +10 mantém</span></div><div class="kp"><strong>28%</strong><span>está em itens que a lista não cita. Usina Brie do 99 e Dupla Quarteiraço são 19% sozinhos</span></div><div class="kp"><strong>7%</strong><span>está nos itens que o +10 tira</span></div>`;
+ const lb={cv:'Conversar antes',nv:'Novo, preço a definir',ok:'Decidido'};
+ $('p-l').innerHTML=['cv','nv','ok'].flatMap(s=>o.rows.filter(r=>r.st===s)).map(r=>`<div class="or"><div><span class="st ${r.st}">${lb[r.st]}</span><b>${r.n}</b><p>${r.w}</p></div><div class="nm">${r.un===null?'<strong>—</strong>sem venda e sem ficha':`<strong>${r.un.toLocaleString('pt-BR')}</strong>${r.lab||'vendas em out e nov'}${r.fat?' · '+pc(r.fat)+' da venda':''}`}</div></div>`).join('');
+}
 function renderOut(){
  const o=OUT[S.m],pc=v=>v/o.tot<0.001?'menos de 0,1%':(v/o.tot*100).toFixed(1).replace('.',',')+'%';
  $('o-p').textContent=o.ini+(S.app==='if'?' A lista vale para os dois apps; os números de venda são do 99. No iFood saem também os 4 Quartetos com 30% off.':'');
@@ -550,7 +611,7 @@ $('r-n').oninput=e=>{S.n=+e.target.value;render()};
 $('a-99').onclick=()=>{S.app='99';S.i=0;S.src='A';S.tab='Os mais pedidos';S.sheet=false;pick()};
 $('a-if').onclick=()=>{S.app='if';S.i=0;S.src='A';S.tab='Os mais pedidos';S.sheet=false;pick()};
 $('sub99').onchange=e=>{S.sub=e.target.checked;render()};
-$('foot').textContent='Rascunho para a reunião com os franqueados. Preços e descontos do 99 em 11/12/26 e do iFood em out e nov/26; vendas de out e nov/26; comissão do iFood pela conciliação oficial de nov/26; custo da ficha técnica de nov/26. Sugestão: a decisão final é da franqueadora.';
+$('foot').textContent='Rascunho para a reunião com os franqueados. Preços e descontos do 99 em 11/12/26 e do iFood em out e nov/26; vendas de out e nov/26; comissão do iFood pela conciliação oficial de nov/26; custo da ficha técnica de nov/26; lista do Usina +10 do deck da franqueadora de 16/12. Sugestão: a decisão final é da franqueadora.';
 pick();
 }
 </script>
