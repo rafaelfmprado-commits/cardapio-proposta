@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Operação no 99 · Usina + Mesh</title>
+<title>Operação 99 · Usina + Mesh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
 <style>
@@ -25,7 +25,7 @@ header{background:var(--brand);color:var(--on);padding-block:22px 26px}
 .seg button{border:0;background:transparent;color:inherit;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--on);color:var(--brand)}body.mesh .seg button[aria-pressed=true]{color:#1E1D19}
 h1{font-size:clamp(28px,4.2vw,46px);line-height:1.05;margin:20px 0 8px;font-weight:700;max-width:24ch}
-header p{margin:0;max-width:66ch;opacity:.9}
+header p{margin:0;max-width:66ch;opacity:.9}header p.tg{display:inline-block;margin-top:18px;background:rgba(0,0,0,.2);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;letter-spacing:.04em;opacity:1}
 main{padding-block:24px 40px}
 .grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -76,8 +76,9 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 <header class="band"><div class="wrap">
  <div class="top"><div class="logo" id="logo"></div>
   <div class="seg" role="group" aria-label="Marca"><button id="b-usina" aria-pressed="true">Usina</button><button id="b-mesh" aria-pressed="false">Mesh</button></div></div>
+ <p class="tg">Só 99 · pedidos de 1 a 16/12/2026</p>
  <h1>Como cada loja opera no 99, e o que a 99 enxerga</h1>
- <p>Escolha a loja. Os números de 1 a 16/12 aparecem ao lado do padrão da rede, que é a operação da Usina Tijuca. Embaixo, a mesma loja entregando com motoboy próprio e com o da 99, lado a lado.</p>
+ <p>Escolha a loja. Os números do 99 de 1 a 16/12 aparecem ao lado do padrão da rede, que é a operação da Usina Tijuca. Embaixo, a mesma loja entregando com motoboy próprio e com o da 99, lado a lado.</p>
 </div></header>
 <main class="band"><div class="wrap grid">
  <nav class="menu" aria-label="Lojas"><h2>Lojas</h2><div id="list"></div></nav>
@@ -94,7 +95,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
   </div>
   <div class="nc"><h3>O que esta tela não mostra</h3><ul>
    <li>Se o cliente que pede com motoboy da loja é o mesmo que pede com o da 99. A entrega da loja cobre um raio menor, perto da loja, e isso muda o pedido médio.</li>
-   <li>Pedidos do iFood, do salão e do telefone. O motoboy da loja atende todos eles.</li>
+   <li>iFood, salão e telefone. Esta tela é só do 99, mas o motoboy da loja atende todos esses canais.</li>
    <li>Lojas com menos de 20 pedidos num tipo de entrega aparecem, mas não dá para tirar conclusão.</li>
   </ul></div>
  </section>
