@@ -57,7 +57,7 @@ main{padding-block:24px 40px}
 .pr s{display:block;color:var(--mute);font-size:13px}
 .pr strong{font-size:15px}
 .tag{display:inline-block;background:var(--c-desc);color:#fff;border-radius:6px;font-size:13px;padding:0 6px;font-weight:600;margin-top:2px}
-.tag.up{background:var(--c-cmv);color:#1E1D19}
+.tag.up{background:var(--c-cmv);color:#1E1D19}.tag.cmv{background:#EDEBE4;color:#1E1D19}
 .tag.p10{background:#F9DCA4;color:#1E1D19}
 .tag.nv{background:#DCEBDD;color:#1E1D19}
 .it.ad{cursor:default;opacity:.92}
@@ -433,6 +433,7 @@ const P10={'Combos|Big Usina':['ok_sai',145],'Burgers|Big Usina':['ok_sai',227],
  'Combos|Usina Brie':['fica',1903],'Pra dividir|Dupla Quarteiraço':['fica',1654],'Pra dividir|Dupla Termo Salad':['ok_sai',164],'Pra dividir|Dupla Usina Cheddar':['ok_sai',168],'Pra dividir|Dupla Cheddar':['ok_sai',0],
  'Combos|Usina Veggie':['veg',10],'Burgers|Usina Veggie':['veg',11],'Combos|Cheeseburger':['dest',234],
  'Combos|Patty Melt Duplo':['fica',80],'Burgers|Patty Melt Duplo':['fica',54],'Combos|Quarteiraço Duplo':['fica',130],'Burgers|Quarteiraço Duplo':['fica',35]};
+function CMVT(it,p,fin,semCoca){if(it.cmv==null||!p)return '';const c=it.cmv-(semCoca?LATA:0),pc=x=>(x*100).toFixed(1).replace('.',',')+'%';return '<span class="tag cmv">CMV '+pc(c/p)+(fin<p-0.005?' do cheio · '+pc(c/fin)+' com desconto':'')+'</span>'}
 function K10(it){return (it.t||(/^Dupla/.test(it.n)?'Pra dividir':(it.burg?'Burgers':'Combos')))+'|'+it.n}
 function TAG10(it){if(S.m!=='usina')return '';const x=P10[K10(it)];if(!x)return '';const u=x[1].toLocaleString('pt-BR');
  return {sai:'<span class="tag p10">dúvida: sai no Usina +10, mas vendeu '+u+'</span>',ok_sai:'<span class="tag dv">sai no Usina +10 (vendeu '+u+')</span>',
@@ -472,7 +473,7 @@ function renderList(){
   const semCoca=sug&&it.refri&&(me?S.sc:m.semCocaSug);
   const comp=semCoca?it.c.replace(' + Coca',''):it.c;
   const fin=p*(1-d/100);
-  const tags=[it.novo?'<span class="tag up">nova versão</span>':'',d?'<span class="tag">'+d+'% off</span>':'',sug&&it.ps>it.p?'<span class="tag up">preço novo</span>':'',semCoca?'<span class="tag up">bebida à parte</span>':'',TAG10(it)||(it.duv?'<span class="tag dv">dúvida: '+it.duv+' vendas em out e nov</span>':'')].join(' ');
+  const tags=[it.novo?'<span class="tag up">nova versão</span>':'',d?'<span class="tag">'+d+'% off</span>':'',sug&&it.ps>it.p?'<span class="tag up">preço novo</span>':'',semCoca?'<span class="tag up">bebida à parte</span>':'',CMVT(it,p,fin,semCoca),TAG10(it)||(it.duv?'<span class="tag dv">dúvida: '+it.duv+' vendas em out e nov</span>':'')].join(' ');
   return `<button class="it" data-i="${i}" data-s="${A?'A':'C'}" aria-current="${me}"><span><b>${it.n}</b><i>${DESC(it,semCoca)}</i><span class="pp">${R(fin)}${d?'<s>'+R(p)+'</s>':''}</span><br>${tags}</span><span class="th">${it.bg===0?'':burger}</span></button>`}).join('')+'<div class="src">'+(S.app==='if'?'Preços do iFood. ':'Preços do 99 no portal em 11/12 (o mais comum na rede). ')+(S.tab==='Os mais pedidos'?'':'Cardápio enxuto: saiu o que vendeu menos de 30 vezes na rede em out e nov (99 + iFood), mais La Croqueta, Camembacon e Pulled Pork. "Dúvida" = vendeu de 30 a 100.'+(S.m==='usina'?' Etiquetas do Usina +10: vendas de out e nov/26 somando 99 e iFood, nas 10 lojas. Itens novos do +10 aparecem no sugerido com preço a definir.':''))+'</div>'+(S.tab!=='Os mais pedidos'?'':'<div class="no" style="margin:14px">'+String(m.items.reduce((a,x)=>a+x.sh,0)).replace('.',',').slice(0,4)+'% da venda no '+APP()+' está nestes itens ('+m.vendas+').</div>');
  $('list').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
  $('list').querySelectorAll('.it').forEach(b=>b.onclick=()=>{S.i=+b.dataset.i;S.src=b.dataset.s;pick();S.sheet=true;render();$('list').scrollTop=0;});
