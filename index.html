@@ -394,7 +394,7 @@ function renderAdd(it){
  <p class="gl">Leva junto</p><div class="opts">${L.filter(x=>x.g==='cross').map(chip).join('')}</div>
 `;
  $('n-v').textContent='1 em cada '+S.n;
- $('add-r').innerHTML=`<div><strong>${y?'+'+R(y):'R$ 0'}</strong><span>a mais de sobra no pedido que leva</span></div>${it.un?`<div><strong>${y?'+'+Rk(y*it.un/S.n):'R$ 0'}</strong><span>por mês na rede, só no ${it.n}</span></div>`:''}`;
+ $('add-r').innerHTML=!y?`<div><strong>—</strong><span>toque num adicional acima para ver quanto sobra a mais</span></div>`:`<div><strong>${'+'+R(y)}</strong><span>a mais de sobra no pedido que leva</span></div>${it.un?`<div><strong>${'+'+Rk(y*it.un/S.n)}</strong><span>por mês na rede, só no ${it.n}</span></div>`:''}`;
  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a;S.add.has(k)?S.add.delete(k):S.add.add(k);render()});
 }
 function EID(lado){return lado!=='s'&&S.app!=='if'?'99fg':S.ent}
@@ -490,6 +490,7 @@ function WHY(){
 // Teto do sugerido (Rafael, 16/12): custo do lanche + investimento da loja ≤ 30% do preço cheio; investimento ≤ 7% (régua).
 // Preço só sobe (nunca abaixo do de hoje) e o desconto só cai (nunca acima do de hoje): o sugerido sempre sobra igual ou mais.
 const TETO=0.30;
+function D5(v,dh){return v<5?0:Math.floor(v/5)*5}
 function TETO1(x,marca,ph){
  if(x.ps0===undefined){x.ps0=x.ps;x.dsg0=x.dsg}
  if(x.cmv==null||x.ad||x.ps0==null){x.ps=x.ps0;x.dsg=x.dsg0;x.tk=null;return}
@@ -500,12 +501,12 @@ function TETO1(x,marca,ph){
  if(P<Pmin-1e-9){P=Math.ceil(Pmin-0.9)+0.9;k='sobe'}else if(P>(ph||0)+0.005)k='regra';
  P=Math.round(P*100)/100;
  const room=Math.min(TETO*P-cmv-F,REGUA*P-F)/(f*P);
- const d=Math.max(0,Math.min(Math.floor(room*100+1e-9),dh,50));
+ const d=D5(Math.max(0,Math.min(Math.floor(room*100+1e-9),dh,50)),dh);
  let alt=null;if(F>0&&false){let P2=Math.max(x.ps0,ph||0);if(P2<cmv/TETO-1e-9)P2=Math.ceil(cmv/TETO-0.9)+0.9;P2=Math.round(P2*100)/100;
   const r2=Math.min(TETO*P2-cmv,REGUA*P2)/(f*P2);alt={P:P2,d:Math.max(0,Math.min(Math.floor(r2*100+1e-9),dh,50))}}
  if(S.app!=='if'&&(S.ent==='99cp'||S.ent==='99fg')){const oid=S.ent==='99cp'?'99fg':'99cp',F2=ENT.find(z=>z.id===oid).frete;
   let P2=Math.max(x.ps0,ph||0);const Pm2=(cmv+F2)/TETO;if(P2<Pm2-1e-9)P2=Math.ceil(Pm2-0.9)+0.9;P2=Math.round(P2*100)/100;
-  const r2=Math.min(TETO*P2-cmv-F2,REGUA*P2-F2)/(f*P2);alt={P:P2,d:Math.max(0,Math.min(Math.floor(r2*100+1e-9),dh,50)),id:oid}}
+  const r2=Math.min(TETO*P2-cmv-F2,REGUA*P2-F2)/(f*P2);alt={P:P2,d:D5(Math.max(0,Math.min(Math.floor(r2*100+1e-9),dh,50)),dh),id:oid}}
  x.ps=P;x.dsg=d;x.tk={k,F,ph,dh,alt,room:Math.max(0,Math.floor(room*100+1e-9))};
 }
 function applyTeto(){setEnt();
@@ -528,7 +529,7 @@ function PQ(it){
  if(t.k==='sobe')s=`Preço sobe de ${R(ph)} para ${R(it.ps)}: é o menor preço em que o custo do lanche${fr} cabem nos 30%.`;
  else if(t.k==='regra')s=`Preço vai para ${R(it.ps)}, que põe o custo do lanche em até 30% do preço.`;
  else s='Mesmo preço de hoje.';
- if(it.dsg<t.dh)s+=it.dsg?` O desconto cai de ${t.dh}% para ${it.dsg}%, o máximo que cabe no teto.`:` O desconto de ${t.dh}% sai: não cabe no teto${t.F?' com o frete grátis':''}.`;
+ if(it.dsg<t.dh)s+=it.dsg?` O desconto cai de ${t.dh}% para ${it.dsg}%, em degraus de 5%, dentro do teto.`:` O desconto de ${t.dh}% sai: não cabe no teto${t.F?' com o frete grátis':''}.`;
  const lata=it.refri&&D[S.m].semCocaSug;
  if(lata)s+=` A lata sai do combo e vira pergunta: o custo cai ${R(LATA)}.`;
  if(t.k==='mesmo'&&it.dsg>=t.dh&&!lata){noAdd=true;const rh=calc(it,'h');noAdd=false;
@@ -538,7 +539,7 @@ function PQ(it){
 function ALT(it){const t=it.tk;if(!t||!t.alt||S.app==='if')return '';const a=t.alt;
  const o={e:S.ent,ds:S.ds,ps:it.ps};S.ent=a.id;S.ds=a.d;it.ps=a.P;noAdd=true;const r=calc(it,'s');noAdd=false;S.ent=o.e;S.ds=o.ds;it.ps=o.ps;
  const pr=`<b>${R(a.P)}</b>${a.d?' com '+a.d+'% off':' sem desconto'}`;
- if(a.id==='99fg')return `<div class="alt"><div class="at">Com frete grátis da loja</div><div>${pr}, sobra <b>${R(r.sobra)}</b> por pedido.</div><small>O frete grátis que a loja paga entra no teto de 30%. Para caber, o preço sobe e o desconto cai.</small></div>`;
+ if(a.id==='99fg')return `<div class="alt"><div class="at">Se a loja seguir pagando o frete grátis</div><div>O preço teria que ir a ${pr} para caber no teto de 30% (sobra <b>${R(r.sobra)}</b> por pedido).</div><small>Não é preço para lançar: mostra quanto o frete grátis pesa. O preço sugerido é o de cima, com o cliente pagando o frete.</small></div>`;
  return `<div class="alt"><div class="at">Se o cliente pagar o frete</div><div>${pr}, sobra <b>${R(r.sobra)}</b> por pedido.</div><small>Sem o frete grátis da loja no teto de 30%, o preço fica mais baixo e cabe mais desconto.</small></div>`}
 function IGUAL(it){return it.ps===it.p&&S.ds===S.dh&&!(it.refri&&S.sc)}
 function col(it,lado){
