@@ -201,6 +201,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .ft div{background:var(--brand);color:var(--on);border-radius:14px;padding:13px 16px;display:flex;justify-content:space-between;font-weight:600;font-size:15px}
 .cap{margin:0;font-size:13px;color:var(--mute);text-align:center}
 footer{font-size:13px;color:var(--mute);padding-block:0 30px}
+.uf{display:grid;gap:14px;margin-top:14px}.tw{overflow-x:auto}.ut{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}.ut th{font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid var(--c-tax);font-size:12px;color:var(--mute)}.ut th:first-child,.ut td:first-child{text-align:left}.ut td{text-align:right;padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--c-tax) 40%,transparent)}.nt{font-size:13.5px;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -274,10 +275,13 @@ footer{font-size:13px;color:var(--mute);padding-block:0 30px}
   <div class="two">
    <div class="bx"><h3>A cada 100 itens vendidos, quantos levam cada adicional</h3><p>Hamburguerias de referência x Usina no iFood, set a nov/26. O 99 ainda não tem esse detalhe.</p><div id="x-b"></div>
     <div class="lg"><span><i style="background:var(--c-add)"></i>Referência</span><span><i style="background:var(--c-tax)"></i>Usina no iFood</span></div></div>
+  </div>
+  <div class="uf" id="uf"></div>
+  <div class="two" style="grid-template-columns:1fr">
    <div class="ls">
     <div><b>53% dos itens</b>saem com algum adicional pago na hamburgueria de referência mais forte. Isso soma 15,5% à venda.</div>
     <div><b>80% a 87% dos combos</b>levam algo pago quando a pergunta está dentro do combo, como passo do pedido.</div>
-    <div><b>3,1% no combo, 13% no burger</b>é o adicional da Usina no iFood. O combo é o que mais vende e é onde a pergunta falta.</div>
+    <div><b>3,1% no combo, 12,4% no burger</b>é o que o adicional soma ao preço na Usina no iFood. O combo é metade da venda e é onde a pergunta falta.</div>
    </div>
   </div>
  </div>
@@ -370,15 +374,18 @@ let noAdd=false;
 
 const COMP={
  usina:[
-  {id:'carne',g:'up',n:'Carne extra',s:'carne',p:17.90,c:5.70},
-  {id:'bacon',g:'up',n:'Bacon crocante',s:'bacon',p:4.90,c:1.49},
-  {id:'queijo',g:'up',n:'Cheddar extra',s:'cheddar',p:4.90,c:1.22,novo:1},
-  {id:'salada',g:'up',n:'Salada',s:'salada',p:4.50,c:0.69},
-  {id:'molho',g:'up',n:'Molho extra',s:'molho',p:3.90,c:0.45},
-  {id:'beb',g:'cross',n:'Mais uma bebida (lata)',s:'lata',p:8.90,c:3.42},
-  {id:'batata',g:'cross',n:'Porção de batata',s:'batata',p:13.00,c:2.27},
-  {id:'nug',g:'cross',n:'Chicken Supreme 6 un.',s:'Chicken Supreme',p:19.90,c:4.48},
-  {id:'shake',g:'cross',n:'Milkshake de Nutella',s:'milkshake',p:28.49,c:8.60}],
+  {id:'carne',g:'up',n:'Carne extra',s:'carne',p:17.90,c:5.70,h:{a: 7.5, c: 4.6, d: 0.0}},
+  {id:'bacon',g:'up',n:'Bacon crocante',s:'bacon',p:4.90,c:1.49,h:{a: 3.7, c: 3.7, d: 0.0}},
+  {id:'queijo',g:'up',n:'Cheddar extra',s:'cheddar',p:4.90,c:1.22,novo:1,h:{a:0,c:0,d:0}},
+  {id:'salada',g:'up',n:'Salada',s:'salada',p:4.50,c:0.69,h:{a: 1.3, c: 1.3, d: 0.0}},
+  {id:'molho',g:'up',n:'Molho extra',s:'molho',p:3.90,c:0.60,h:{a: 6.7, c: 10.0, d: 0.7}},
+  {id:'troca',g:'cross',n:'Troca o refri por milkshake Nutella',s:'milkshake no lugar do refri',p:17.90,c:5.18,so:'c',novo:1,h:{a:0,c:0,d:0}},
+  {id:'batata',g:'cross',n:'Batata individual',s:'batata',p:14.90,c:2.27,so:'a',h:{a: 11.6, c: 0.0, d: 1.7}},
+  {id:'nug4',g:'cross',n:'+ 4 Chicken Supreme',s:'Chicken Supreme',p:9.90,c:2.99,so:'c',novo:1,h:{a:0,c:0,d:0}},
+  {id:'nug',g:'cross',n:'Chicken Supreme 6 un.',s:'Chicken Supreme',p:19.90,c:4.48,so:'a',h:{a: 5.1, c: 0.0, d: 0.6}},
+  {id:'beb',g:'cross',n:'Mais uma bebida (lata)',s:'lata',p:8.90,c:3.42,h:{a: 7.5, c: 0.0, d: 16.9}},
+  {id:'pudim',g:'cross',n:'Pudim no copo',s:'pudim',p:12.90,c:2.50,novo:1,h:{a:0,c:0,d:0}},
+  {id:'shake',g:'cross',n:'Milkshake de Nutella',s:'milkshake',p:25.90,c:8.60,h:{a: 1.3, c: 1.1, d: 0.2}}],
  mesh:[
   {id:'carne',g:'up',n:'Carne e queijo extra',s:'carne e queijo',p:13.90,c:3.50},
   {id:'bacon',g:'up',n:'Bacon',s:'bacon',p:4.90,c:1.49},
@@ -386,12 +393,16 @@ const COMP={
   {id:'beb',g:'cross',n:'Quer uma bebida?',s:'bebida',p:5.90,c:3.30},
   {id:'batata',g:'cross',n:'Batata pequena',s:'batata',p:14.90,c:2.27},
   {id:'nug',g:'cross',n:'Chicken Supreme 6 un.',s:'Chicken Supreme',p:19.90,c:4.48}]};
+function KIND(it){const t=it.t||'';if(t==='Bebidas')return 'x';if(t==='Pra acompanhar')return /kids/i.test(it.n)?'a':(/batata|chicken|ball|fritas/i.test(it.n)?'p':'x');
+ if(t==='Pra dividir'||/dupla|casal|galera|2 burgers|3 burgers|fam[ií]lia/i.test(it.n))return 'd';if(t==='Combos'||t==='Os mais pedidos'||it.refri||/combo/i.test(it.n))return 'c';return 'a'}
+function OPTS(it){const k=KIND(it);if(k==='x')return [];if(k==='p')return COMP[S.m].filter(x=>x.id==='molho');return COMP[S.m].filter(x=>(!x.so||x.so===k||(k==='d'&&x.so==='c'))&&!(x.id==='troca'&&(k!=='c'||it.refri===false||/usina brie/i.test(it.n))))}
+function HJ(x,it){if(S.m!=='usina'||!x.h)return '';const k=KIND(it),v=k==='p'?(x.id==='molho'?16.4:0):x.h[k];return v?` · hoje ${String(v).replace('.',',')} de 100`:(x.novo?'':' · hoje não tem')}
 function renderAdd(it){
- const L=COMP[S.m],chip=x=>`<button class="opt ad" data-a="${x.id}" aria-pressed="${S.add.has(x.id)}">${x.n}<small>+ ${R(x.p)} · fica ${R(x.p*(1-TAXA)-x.c)}${x.novo?' · preço de exemplo':''}</small></button>`;
+ const L=OPTS(it),chip=x=>`<button class="opt ad" data-a="${x.id}" aria-pressed="${S.add.has(x.id)}">${x.n}<small>+ ${R(x.p)} · fica ${R(x.p*(1-TAXA)-x.c)}${x.novo?' · novo, preço de exemplo':''}${HJ(x,it)}</small></button>`;
  const s=calc(it,'s');noAdd=true;const s0=calc(it,'s');noAdd=false;const y=s.sobra-s0.sobra;
- $('add').innerHTML=`<div class="ah"><h3>Quer turbinar?</h3><span>toque para pôr no pedido, hoje e sugerido</span></div>
+ $('add').innerHTML=`<div class="ah"><h3>${S.m==='usina'&&KIND(it)!=='a'?'Turbine seu combo':'Quer turbinar?'}</h3><span>toque para pôr no pedido. "Hoje X de 100" = quantos pedidos desse tipo levam no iFood (set a nov)</span></div>
  <p class="gl">Dentro do lanche</p><div class="opts">${L.filter(x=>x.g==='up').map(chip).join('')}</div>
- <p class="gl">Leva junto</p><div class="opts">${L.filter(x=>x.g==='cross').map(chip).join('')}</div>
+ <p class="gl">${S.m!=='usina'?'Leva junto':(KIND(it)==='a'?'Quer completar?':'Pra acompanhar e fechar o pedido')}</p><div class="opts">${L.filter(x=>x.g==='cross').map(chip).join('')}</div>
 `;
  $('n-v').textContent='1 em cada '+S.n;
  $('add-r').innerHTML=!y?`<div><strong>—</strong><span>toque num adicional acima para ver quanto sobra a mais</span></div>`:`<div><strong>${'+'+R(y)}</strong><span>a mais de sobra no pedido que leva</span></div>${it.un?`<div><strong>${'+'+Rk(y*it.un/S.n)}</strong><span>por mês na rede, só no ${it.n}</span></div>`:''}`;
@@ -401,7 +412,7 @@ function EID(lado){return lado!=='s'&&S.app!=='if'?'99fg':S.ent}
 function calc(it,lado){
  const sug=lado==='s',p=sug?it.ps:it.p,d=(sug?S.ds:S.dh)/100;
  const semCoca=it.refri&&sug&&S.sc, beb=false;
- const ads=!noAdd&&it.bg!==0?COMP[S.m].filter(x=>S.add.has(x.id)):[];
+ const ads=!noAdd&&it.bg!==0?OPTS(it).filter(x=>S.add.has(x.id)):[];
  const desc=p*d, dev=S.sub&&S.app!=='if'?desc*0.2:0, loja=desc-dev;
  const e=ENT.find(x=>x.id===EID(lado));
  const extra=ads.reduce((a,x)=>a+x.p,0),cadd=ads.reduce((a,x)=>a+x.c,0);
@@ -455,9 +466,9 @@ function renderList(){
  const banner=`<div class="ban">${S.m==='usina'?`<img src="${LOGO}" alt="">`:'<div class="wm">MESH</div>'}<div><b>${m.nome}</b><span>Hambúrguer artesanal · cardápio do ${APP()}</span></div></div>`;
  if(S.sheet){
   const it=CUR(),p=sug?it.ps:it.p,d=sug?S.ds:S.dh,semCoca=sug&&it.refri&&S.sc,fin=p*(1-d/100);
-  const L=COMP[S.m],ads=sug&&it.bg!==0?L.filter(x=>S.add.has(x.id)):[],tot=fin+ads.reduce((a,x)=>a+x.p,0);
+  const L=OPTS(it),ads=sug&&it.bg!==0?L.filter(x=>S.add.has(x.id)):[],tot=fin+ads.reduce((a,x)=>a+x.p,0);
   const op=x=>`<button class="op" data-a="${x.id}" aria-pressed="${S.add.has(x.id)}"><span>${x.n}${x.novo?'<small>preço de exemplo</small>':''}</span><span>+ ${R(x.p)}</span><u>${S.add.has(x.id)?'✓':''}</u></button>`;
-  const grupos=(it.bg===0)?'':sug?`<div class="gp"><b>Quer turbinar?</b><span>opcional</span></div>${L.filter(x=>x.g==='up').map(op).join('')}<div class="gp"><b>${S.m==='mesh'||semCoca?'Quer uma bebida? E pra acompanhar?':'Pra acompanhar'}</b><span>opcional</span></div>${L.filter(x=>x.g==='cross').map(op).join('')}`:`<p class="no">No cardápio de hoje, a pergunta de adicional aparece em poucos itens. No 99, só 1,6% da venda vem de adicional.</p>`;
+  const grupos=(it.bg===0)?'':sug?`<div class="gp"><b>${S.m==='usina'&&KIND(it)!=='a'?'Turbine seu combo':'Quer turbinar?'}</b><span>opcional</span></div>${L.filter(x=>x.g==='up').map(op).join('')}<div class="gp"><b>${S.m==='mesh'||semCoca?'Quer uma bebida? E pra acompanhar?':(KIND(it)==='a'?'Quer completar?':'Pra acompanhar e fechar o pedido')}</b><span>opcional</span></div>${L.filter(x=>x.g==='cross').map(op).join('')}`:`<p class="no">No cardápio de hoje, a pergunta de adicional aparece em poucos itens. No iFood, o combo soma só 3,1% ao preço com adicional; o burger avulso, 12,4%. No 99, 1,6%.</p>`;
   $('list').innerHTML=`<div class="sh2"><div class="hd"><button class="bk" id="bk" aria-label="Voltar">‹</button>${burger}</div><div class="bd"><h4>${it.t?it.n:it.n+(semCoca?' + batata':(it.refri?' + batata + Coca':''))}</h4><p>${DESC(it,semCoca)}</p><div class="pp">${R(fin)}${d?'<s>'+R(p)+'</s>':''}</div>${grupos}</div><div class="ft"><div><span>Adicionar</span><span>${R(tot)}</span></div></div></div>`;
   $('bk').onclick=()=>{S.sheet=false;render()};
   $('list').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a;S.add.has(k)?S.add.delete(k):S.add.add(k);const y=$('list').querySelector('.bd').scrollTop;render();$('list').querySelector('.bd').scrollTop=y});
@@ -626,12 +637,21 @@ const OUT={
   {st:'dec',n:'Escolha 4 Burger Turbinados com 50% off',un:0,fat:0,lj:'no cardápio de 2 lojas',w:'Nenhuma venda em out e nov, e o desconto está preso no nome.'},
   {st:'dec',n:'Combo Mesh + batata cheddar e bacon grátis',un:0,fat:0,lj:'1 loja',w:'Nenhuma venda em out e nov, e o brinde está no nome. A franqueadora decide se vira item da rede.'}]}
 };
+const UF={"cats": ["Batata", "Carne", "Bacon", "Molho", "Bebida paga", "Porção", "Milkshake"], "fam": [["Combo individual", 3.1, 0.0, 4.6, 3.7, 10.0, 0.0, 0.0, 1.1], ["Burger avulso", 12.4, 11.6, 7.5, 3.7, 6.7, 7.5, 5.1, 1.3], ["Duplas e promoções", 2.7, 1.7, 0.0, 0.0, 0.7, 16.9, 0.6, 0.2], ["Batata e porções", 3.3, 0.0, 0.0, 0.0, 16.4, 0.0, 0.0, 0.4]], "lojas": [["Recreio", 8.6, 552, 24.0, 13.8, 2.5, 27.9], ["Nilópolis", 6.3, 2536, 15.8, 10.3, 3.8, 19.1], ["Tijuca", 6.2, 3575, 19.1, 13.6, 4.0, 10.3], ["Vila Valqueire", 6.1, 1510, 18.5, 11.0, 2.6, 20.9], ["Freguesia", 5.7, 4507, 13.8, 12.8, 3.2, 20.2], ["Rio 2", 5.1, 2389, 4.9, 12.6, 3.0, 12.5], ["Campo Grande", 5.0, 894, 20.2, 1.5, 3.5, 19.2], ["Botafogo", 4.8, 537, 9.9, 0.4, 11.6, 20.5], ["Méier", 4.1, 874, 15.1, 1.6, 2.9, 14.9], ["Nova Iguaçu", 4.1, 3783, 0.0, 8.8, 4.0, 18.3]]};
 const BENCH=[["Carne extra", 7.1, 4.7], ["Batata ou troca de batata", 8.7, 4.1], ["Bacon", 4.7, 5.9], ["Queijo extra", 3.7, 0], ["Molho extra", 3.5, 6.9], ["Bebida", 11.1, 4.7], ["Sobremesa e milkshake", 0.7, 0.9]];
 const EXTI={usina:{t:'No iFood, a Usina já vende adicional perto da média do mercado',p:'Aqui a pergunta já aparece. O espaço está no que a Usina quase não oferece: troca de batata, bebida e queijo extra.',k:[['5,3%','da venda no iFood vem de adicional hoje'],['5,8%','média das hamburguerias de referência'],['R$ 21 mil','por mês em adicional no iFood hoje, nas 10 lojas'],['R$ 4,1 mil','por mês a mais chegando à média']]},
  mesh:{t:'Na Mesh, o iFood ainda é pequeno',p:'São 8 lojas no iFood (Recreio e Rio 2 só estão no 99). O que vale para o 99, combo sem lata e bebida como pergunta, vale igual aqui.',k:[['317','pedidos da Mesh no iFood em nov'],['1.363','pedidos da Mesh no 99 no mesmo mês'],['19%','dos pedidos da Mesh vêm do iFood'],['5,8%','de adicional nas hamburguerias de referência']]}};
 const EXT={usina:{t:'No 99, só 1,6% da venda da Usina vem de adicional',p:'No iFood a Usina já está perto da média do mercado. No 99 a pergunta quase não aparece. É dinheiro sem desconto e quase todo margem.',k:[['1,6%','da venda no 99 vem de adicional hoje'],['5,3%','no iFood, onde a pergunta aparece mais'],['5,8%','média das hamburguerias de referência'],['R$ 14,3 mil','por mês a mais no 99, nas 10 lojas, chegando à média']]},
  mesh:{t:'Na Mesh, só 1,6% da venda no 99 vem de adicional',p:'A Mesh vende quase tudo no 99 (89% da venda dos dois apps). Com a bebida virando pergunta no combo, o adicional passa a ser a alavanca principal.',k:[['1,6%','da venda no 99 vem de adicional hoje'],['5,8%','média das hamburguerias de referência'],['R$ 4,6 mil','por mês a mais no 99, nas 10 lojas, chegando à média'],['R$ 2,7 mil','por mês só com bebida, se 1 em cada 3 combos levar']]}};
-function renderExt(){const e=(S.app==='if'?EXTI:EXT)[S.m];$('x-t').textContent=e.t;$('x-p').textContent=e.p;
+function renderUF(){const el=$('uf');if(!el)return;if(S.m!=='usina'){el.innerHTML='';return}
+ const f=v=>v?String(v).replace('.',','):'—',hc=(v,m)=>v?`style="background:color-mix(in srgb,var(--c-add) ${Math.round(Math.min(v/m,1)*55)+8}%,transparent)"`:'';
+ el.innerHTML=`<div class="bx"><h3>O que sai com o quê na Usina: de cada 100 pedidos, quantos levam</h3><p>iFood, 10 lojas, set a nov/26. Só complemento pago (ponto da carne e escolha do burger na promoção ficam de fora). "Soma" = quanto o complemento soma ao preço do item.</p>
+ <div class="tw"><table class="ut"><thead><tr><th>Tipo de item</th><th>Soma</th>${UF.cats.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${UF.fam.map(r=>`<tr><td>${r[0]}</td><td><b>${f(r[1])}%</b></td>${r.slice(2).map(v=>`<td ${hc(v,17)}>${f(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="nt">O combo não oferece batata, bebida paga nem sobremesa. A Dupla Quarteiraço, 2º item que mais vende, só oferece bebida.</p></div>
+ <div class="bx"><h3>Por loja: onde converte e onde falta a pergunta</h3><p>Mesmos dados. Célula vazia ou quase zero, com a rede vendendo, quase sempre é grupo de complemento que não está ligado naquela loja.</p>
+ <div class="tw"><table class="ut"><thead><tr><th>Loja</th><th>Soma</th><th>R$/mês</th><th>Batata no burger</th><th>Molho no combo</th><th>Bacon no combo</th><th>Bebida na Dupla</th></tr></thead><tbody>${UF.lojas.map(r=>`<tr><td>${r[0]}</td><td><b>${f(r[1])}%</b></td><td>${Rk(r[2])}</td>${r.slice(3).map(v=>`<td ${hc(v,20)}>${f(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="nt">Nova Iguaçu, a loja que mais vende, não vende batata no burger avulso (a rede vende 11,6). Campo Grande, Méier e Botafogo quase não vendem molho no combo. Botafogo vende 3 vezes mais bacon no combo que a rede.</p></div>`}
+function renderExt(){renderUF();const e=(S.app==='if'?EXTI:EXT)[S.m];$('x-t').textContent=e.t;$('x-p').textContent=e.p;
  $('x-k').innerHTML=e.k.map(k=>`<div class="kp"><strong>${k[0]}</strong><span>${k[1]}</span></div>`).join('');
  const mx=Math.max(...BENCH.flatMap(b=>[b[1],b[2]]));
  $('x-b').innerHTML=BENCH.map(b=>`<div class="br"><span>${b[0]}</span><div class="tr"><div style="width:${b[1]/mx*100}%;background:var(--c-add)"></div><div style="width:${Math.max(b[2]/mx*100,0.5)}%;background:var(--c-tax)"></div></div><em>${String(b[1]).replace('.',',')}<br>${b[2]?String(b[2]).replace('.',','):'não tem'}</em></div>`).join('');}
