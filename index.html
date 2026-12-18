@@ -538,7 +538,7 @@ function PQ(it){
 function ALT(it){const t=it.tk;if(!t||!t.alt||S.app==='if')return '';const a=t.alt;
  const o={e:S.ent,ds:S.ds,ps:it.ps};S.ent=a.id;S.ds=a.d;it.ps=a.P;noAdd=true;const r=calc(it,'s');noAdd=false;S.ent=o.e;S.ds=o.ds;it.ps=o.ps;
  const pr=`<b>${R(a.P)}</b>${a.d?' com '+a.d+'% off':' sem desconto'}`;
- if(a.id==='99fg')return `<div class="alt"><div class="at">Se a loja seguir pagando o frete grátis</div><div>O preço teria que ir a ${pr} para caber no teto de 30% (sobra <b>${R(r.sobra)}</b> por pedido).</div><small>Não é preço para lançar: mostra quanto o frete grátis pesa. O preço sugerido é o de cima, com o cliente pagando o frete.</small></div>`;
+ if(a.id==='99fg')return `<div class="alt"><div class="at">Se a loja seguir pagando o frete grátis</div><div>O preço teria que ir a ${pr} para caber no teto de 30% (sobra <b>${R(r.sobra)}</b> por pedido).</div><small>É a outra opção: manter o frete grátis custa esse aumento de preço. O preço de cima é com o cliente pagando o frete.</small></div>`;
  return `<div class="alt"><div class="at">Se o cliente pagar o frete</div><div>${pr}, sobra <b>${R(r.sobra)}</b> por pedido.</div><small>Sem o frete grátis da loja no teto de 30%, o preço fica mais baixo e cabe mais desconto.</small></div>`}
 function IGUAL(it){return it.ps===it.p&&S.ds===S.dh&&!(it.refri&&S.sc)}
 function col(it,lado){
