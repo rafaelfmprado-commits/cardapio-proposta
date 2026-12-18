@@ -427,19 +427,18 @@ const DUV={usina:{'Combos|Patty Melt Duplo':80,'Burgers|Patty Melt Duplo':54,'Bu
 for(const m in CAT){CAT[m]=CAT[m].filter(x=>!SAI[m].includes(x.t+'|'+x.n));for(const x of CAT[m]){const u=DUV[m][x.t+'|'+x.n];if(u)x.duv=u}}
 CAT.usina.unshift({t:'Pra dividir',n:'Dupla Cheddar',c:'2 Usina Cheddar + batata cheddar e bacon',p:109.90,ps:109.90,pi:109.90,cmv:33.40,refri:0,d:0,bg:1,novo:1,obs:'Versão nova da Dupla Usina Cheddar, que já existe em 7 lojas: 2 Usina Cheddar + fritas + Chicken Supreme + 4 molhos, R$ 150,90 com 30% off (R$ 105,63) no 99 e no iFood em 11/12, 168 vendas em out e nov. A versão nova troca fritas e Chicken Supreme pela batata cheddar e bacon, a R$ 109,90 sem desconto. Preço e custo de exemplo (2 burgers da ficha + batata cheddar e bacon + embalagem).'});
 // Usina +10 (deck da franqueadora, 16/12). Vendas = out+nov/26, 99 + iFood, 10 lojas (curva ABC).
-const P10={'Combos|Big Usina':['sai',145],'Burgers|Big Usina':['sai',227],'Combos|Chicken BBQ':['sai',201],'Burgers|Chicken BBQ':['sai',105],
+const P10={'Combos|Big Usina':['sai',145],'Burgers|Big Usina':['sai',227],'Combos|Chicken BBQ':['ok_sai',201],'Burgers|Chicken BBQ':['ok_sai',105],
  'Combos|Mr. Gorgon 2.0':['sai',518],'Burgers|Mr. Gorgon 2.0':['sai',343],'Pra acompanhar|Batata cheddar e bacon (serve 2 a 3)':['sai',209],
  'Pra acompanhar|Usina Ball de croquete (6 unidades)':['sai',207],'Pra acompanhar|Usina Ball de frango (6 unidades)':['ok_sai',98],'Pra acompanhar|Milkshake de morango (300 ml)':['ok_sai',65],
- 'Combos|Usina Brie':['fora',1903],'Pra dividir|Dupla Quarteiraço':['fora',1654],'Pra dividir|Dupla Termo Salad':['fora',164],'Pra dividir|Dupla Usina Cheddar':['fora',168],
+ 'Combos|Usina Brie':['fica',1903],'Pra dividir|Dupla Quarteiraço':['fica',1654],'Pra dividir|Dupla Termo Salad':['fora',164],'Pra dividir|Dupla Usina Cheddar':['fora',168],
  'Combos|Usina Veggie':['veg',10],'Burgers|Usina Veggie':['veg',11],'Combos|Cheeseburger':['dest',234],
  'Combos|Patty Melt Duplo':['fica',80],'Burgers|Patty Melt Duplo':['fica',54],'Combos|Quarteiraço Duplo':['fica',130],'Burgers|Quarteiraço Duplo':['fica',35]};
 function K10(it){return (it.t||(/^Dupla/.test(it.n)?'Pra dividir':(it.burg?'Burgers':'Combos')))+'|'+it.n}
 function TAG10(it){if(S.m!=='usina')return '';const x=P10[K10(it)];if(!x)return '';const u=x[1].toLocaleString('pt-BR');
  return {sai:'<span class="tag p10">dúvida: sai no Usina +10, mas vendeu '+u+'</span>',ok_sai:'<span class="tag dv">sai no Usina +10 (vendeu '+u+')</span>',
- fora:'<span class="tag p10">dúvida: fora da lista do Usina +10, vendeu '+u+'</span>',pouco:'<span class="tag p10">dúvida: fica no Usina +10, mas vendeu só '+u+'</span>',
+ fora:'<span class="tag p10">dúvida: confirmar se fica no Usina +10, vendeu '+u+'</span>',pouco:'<span class="tag p10">dúvida: fica no Usina +10, mas vendeu só '+u+'</span>',
  dest:'<span class="tag p10">destaque no Usina +10, vendeu '+u+'</span>',fica:'<span class="tag dv">fica no Usina +10 ('+u+' vendas)</span>',veg:'<span class="tag dv">fica no Usina +10: única opção sem carne</span>'}[x[0]]}
 const NOVO10=[
- {t:'Burgers',n:'Smash Onion BBQ',c:'Smash com onion rings e barbecue. Simples ou duplo.'},
  {t:'Burgers',n:'Cheeseburger duplo',c:'O Cheeseburger com duas carnes.'},
  {t:'Burgers',n:'Bacontime duplo',c:'O Bacontime com duas carnes.'},
  {t:'Pra acompanhar',n:'Fritas temperadas',c:'A batata com o sal da casa. Mesma ficha e custo da batata de hoje (R$ 2,27), substitui a batata frita comum.'},
@@ -635,20 +634,20 @@ function renderExt(){const e=(S.app==='if'?EXTI:EXT)[S.m];$('x-t').textContent=e
  const mx=Math.max(...BENCH.flatMap(b=>[b[1],b[2]]));
  $('x-b').innerHTML=BENCH.map(b=>`<div class="br"><span>${b[0]}</span><div class="tr"><div style="width:${b[1]/mx*100}%;background:var(--c-add)"></div><div style="width:${Math.max(b[2]/mx*100,0.5)}%;background:var(--c-tax)"></div></div><em>${String(b[1]).replace('.',',')}<br>${b[2]?String(b[2]).replace('.',','):'não tem'}</em></div>`).join('');}
 const P10R={tot:1598509,rows:[
- {st:'cv',n:'Usina Brie do 99 (burger + batata + molho)',un:1903,fat:155465,w:'Não aparece na lista. É o 2º item da Usina no 99, com 20% da venda de lá. Confirmar se o Queijo Brie do +10 inclui essa versão.'},
- {st:'cv',n:'Dupla Quarteiraço',un:1654,fat:146850,w:'Não aparece na lista. É o 3º item no 99 e o 2º no iFood. Confirmar que fica.'},
+ {st:'ok',n:'Usina Brie do 99 (burger + batata + molho)',un:1903,fat:155465,w:'Fica: a franqueadora confirmou em 18/12 que está no +10. É o 2º item da Usina no 99, com 20% da venda de lá.'},
+ {st:'ok',n:'Dupla Quarteiraço',un:1654,fat:146850,w:'Fica: a franqueadora confirmou em 18/12 que está no +10. É o 3º item no 99 e o 2º no iFood.'},
  {st:'cv',n:'Mr. Gorgon 2.0 (burger e combo)',un:861,fat:50800,w:'Sai no +10. No iFood vendeu 729 e o combo é o 8º item da Usina lá. Decidir se sai dos dois apps ou acompanhar para onde a venda vai.'},
  {st:'cv',n:'Combos de 2 e 3 clássicos (Família, Casalzão e parecidos)',un:460,fat:41993,w:'Não aparecem na lista. Vendem no iFood (409). Na nossa proposta viram Dupla Clássica e Família, com preço fixo.'},
  {st:'cv',n:'Big Usina (burger, combo e duplo)',un:409,fat:22236,w:'Sai no +10. Quase toda a venda é no iFood (367).'},
  {st:'cv',n:'Duplas Usina Cheddar e Termo Salad',un:332,fat:37482,w:'Não aparecem na lista. A Dupla Cheddar que sugerimos é a versão nova da Dupla Usina Cheddar.'},
  {st:'ok',n:'Usina PCQ + molho',un:327,fat:13234,w:'Sai: não está no +10. Só existia no 99.'},
- {st:'cv',n:'Chicken BBQ (burger e combo)',un:306,fat:16353,w:'Sai no +10. O Usina Chicken fica e pode herdar essa venda.'},
+ {st:'ok',n:'Chicken BBQ (burger e combo)',un:306,fat:16353,w:'Sai: a franqueadora confirmou em 18/12. O Usina Chicken fica e pode herdar essa venda.'},
  {st:'cv',n:'Usina Ball de croquete',un:207,fat:6889,w:'Sai no +10 para tirar uma receita da cozinha. Vendeu 207, o dobro da de frango, que sai sem discussão.'},
  {st:'ok',n:'Super Quarteiraço, Iguassuino e Romeu e Julieta',un:403,fat:20870,w:'Saem: não estão no +10. O Quarteiraço duplo do +10 cobre quem pedia o Super.'},
  {st:'cv',n:'Batata cheddar e bacon',un:209,fat:9272,w:'Sai no +10. A Dupla Cheddar que sugerimos usa essa batata: se ela sai, a dupla precisa de outro acompanhamento.'},
  {st:'cv',n:'Combo Cheeseburger em destaque',un:234,fat:null,w:'O +10 põe o combo Cheeseburger em destaque. Ele vendeu 16 no 99. O combo mais vendido é o Usina Cheddar no 99 (4.934) e o Quarteiraço no iFood (1.408). O destaque de cada app sai do que mais vende nele.',lab:'combos vendidos'},
  {st:'ok',n:'Usina Veggie (burger e combo)',un:21,fat:1264,w:'Fica no +10 por ser a única opção sem carne da rede. Vende pouco (menos de 1 por loja por mês), e a escolha não é pela venda.'},
- {st:'nv',n:'Smash Onion BBQ (simples e duplo), Cheeseburger duplo e Bacontime duplo',un:null,w:'Burgers novos do +10, ainda sem venda. O Smash Onion BBQ já tem ficha (dez/26): custa R$ 9,02 o simples e R$ 13,06 o duplo, então o preço mínimo para ficar em 30% é R$ 30,90 e R$ 43,90. Cheeseburger duplo e Bacontime duplo ainda não têm ficha. Não lançar sem o preço da franqueadora.'},
+ {st:'nv',n:'Cheeseburger duplo e Bacontime duplo',un:null,w:'Burgers novos do +10, ainda sem venda e sem ficha técnica. Não lançar sem o preço da franqueadora. O Smash Onion BBQ saiu da lista (a franqueadora desistiu dele em 18/12).'},
  {st:'nv',n:'Fritas temperadas, onion rings e gouda com geleia de pimenta',un:null,w:'Entradas novas do +10. Hoje a loja vende batata frita comum (1.178 vendas avulsas em out e nov). Onion rings (custo R$ 4,39, mínimo R$ 14,90 para 30%) e gouda (custo R$ 9,93, mínimo R$ 33,90) já têm ficha de dez/26. As fritas temperadas são a batata frita com o sal da casa: mesma ficha e mesmo custo da batata de hoje (R$ 2,27). Preço dos novos a definir pela franqueadora.'},
  {st:'ok',n:'Usina Cheddar, Quarteiraço, Termo Salad, Trem Arretado, Bacontime, Queijo Brie, Cheeseburger, Patty Melt, Usina Chicken, Kids, Chicken Supreme, batata, pudim e milk-shake de Nutella',un:18739,fat:989335,w:'Ficam no +10 e vendem. O Quarteiraço e o Patty Melt duplos também ficam: o +10 dá opção dupla a todo smash. Com o Usina Veggie, são 62% da venda.'},
  {st:'ok',n:'Milk-shake de morango e Usina Ball de frango',un:163,fat:5191,w:'Saem no +10, e a venda confirma. La Croqueta, Camembacon e Pulled Pork já tinham saído da rede.'}]};
