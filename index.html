@@ -442,7 +442,7 @@ const NOVO10=[
  {t:'Burgers',n:'Smash Onion BBQ',c:'Smash com onion rings e barbecue. Simples ou duplo.'},
  {t:'Burgers',n:'Cheeseburger duplo',c:'O Cheeseburger com duas carnes.'},
  {t:'Burgers',n:'Bacontime duplo',c:'O Bacontime com duas carnes.'},
- {t:'Pra acompanhar',n:'Fritas temperadas',c:'A batata com o sal da casa. Hoje é batata frita comum.'},
+ {t:'Pra acompanhar',n:'Fritas temperadas',c:'A batata com o sal da casa. Mesma ficha e custo da batata de hoje (R$ 2,27), substitui a batata frita comum.'},
  {t:'Pra acompanhar',n:'Onion rings',c:'Anéis de cebola empanados.'},
  {t:'Pra acompanhar',n:'Gouda com geleia de pimenta',c:'Gouda empanado com a geleia de pimenta do Brie.'}];
 for(const x of NOVO10)CAT.usina.push({...x,p:null,ps:null,pi:null,cmv:null,refri:0,d:0,bg:x.t==='Burgers'?1:0,ad:1});
@@ -648,7 +648,7 @@ const P10R={tot:1598509,rows:[
  {st:'cv',n:'Combo Cheeseburger em destaque',un:234,fat:null,w:'O +10 põe o combo Cheeseburger em destaque. Ele vendeu 16 no 99. O combo mais vendido é o Usina Cheddar no 99 (4.934) e o Quarteiraço no iFood (1.408). O destaque de cada app sai do que mais vende nele.',lab:'combos vendidos'},
  {st:'ok',n:'Usina Veggie (burger e combo)',un:21,fat:1264,w:'Fica no +10 por ser a única opção sem carne da rede. Vende pouco (menos de 1 por loja por mês), e a escolha não é pela venda.'},
  {st:'nv',n:'Smash Onion BBQ (simples e duplo), Cheeseburger duplo e Bacontime duplo',un:null,w:'Burgers novos do +10, ainda sem venda. O Smash Onion BBQ já tem ficha (dez/26): custa R$ 9,02 o simples e R$ 13,06 o duplo, então o preço mínimo para ficar em 30% é R$ 30,90 e R$ 43,90. Cheeseburger duplo e Bacontime duplo ainda não têm ficha. Não lançar sem o preço da franqueadora.'},
- {st:'nv',n:'Fritas temperadas, onion rings e gouda com geleia de pimenta',un:null,w:'Entradas novas do +10. Hoje a loja vende batata frita comum (1.178 vendas avulsas em out e nov). Onion rings (custo R$ 4,39, mínimo R$ 14,90 para 30%) e gouda (custo R$ 9,93, mínimo R$ 33,90) já têm ficha de dez/26. Fritas temperadas ainda não. Preço a definir pela franqueadora.'},
+ {st:'nv',n:'Fritas temperadas, onion rings e gouda com geleia de pimenta',un:null,w:'Entradas novas do +10. Hoje a loja vende batata frita comum (1.178 vendas avulsas em out e nov). Onion rings (custo R$ 4,39, mínimo R$ 14,90 para 30%) e gouda (custo R$ 9,93, mínimo R$ 33,90) já têm ficha de dez/26. As fritas temperadas são a batata frita com o sal da casa: mesma ficha e mesmo custo da batata de hoje (R$ 2,27). Preço dos novos a definir pela franqueadora.'},
  {st:'ok',n:'Usina Cheddar, Quarteiraço, Termo Salad, Trem Arretado, Bacontime, Queijo Brie, Cheeseburger, Patty Melt, Usina Chicken, Kids, Chicken Supreme, batata, pudim e milk-shake de Nutella',un:18739,fat:989335,w:'Ficam no +10 e vendem. O Quarteiraço e o Patty Melt duplos também ficam: o +10 dá opção dupla a todo smash. Com o Usina Veggie, são 62% da venda.'},
  {st:'ok',n:'Milk-shake de morango e Usina Ball de frango',un:163,fat:5191,w:'Saem no +10, e a venda confirma. La Croqueta, Camembacon e Pulled Pork já tinham saído da rede.'}]};
 function renderP10(){
