@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>Cardápio Usina + Mesh</title>
 <meta name="claude:search" content="Cardápio interativo da Usina Burger, mostrado numa tela de celular desenhada, e da Mesh Burger, no 99 e no iFood, com um botão para trocar de app. Toque num item do cardápio, mexa no desconto, nos adicionais (quer turbinar?), na entrega e na bebida do combo, e veja na hora quanto sobra por pedido, hoje e no cardápio sugerido, lado a lado. Embaixo, quanto da venda vem de adicionais comparado ao mercado, e a lista do que sai do cardápio e o motivo de cada item. Simulador de margem por pedido em vermelho e creme, parecido com uma tela de app de delivery.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -366,7 +366,7 @@ function setEnt(m){const v=ENT99[m||S.m];ENTS['99'][0].log=v.log;ENTS['99'][0].f
 function DM(){return S.app==='if'?DI[S.m]:D[S.m]}
 function APP(){return S.app==='if'?'iFood':'99'}
 
-const S={m:'usina',i:0,v:'hoje',ent:'99cp',dh:null,ds:null,sc:null,beb:false,sub:true,add:new Set(['carne']),n:4,sheet:false,src:'A',tab:'Os mais pedidos',app:'99'};
+const S={m:'usina',i:0,v:'hoje',ent:'99cp',dh:null,ds:null,sc:null,beb:false,sub:true,add:new Set(),n:4,sheet:false,src:'A',tab:'Os mais pedidos',app:'99'};
 const $=id=>document.getElementById(id);
 const R=v=>(v<0?'−':'')+'R$ '+Math.abs(v).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const Rk=v=>(v<0?'−':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{maximumFractionDigits:0});
@@ -493,7 +493,7 @@ function renderList(){
   const tags=[it.novo?'<span class="tag up">nova versão</span>':'',d?'<span class="tag">'+d+'% off</span>':'',sug?PNT(it,it.ps):'',semCoca?'<span class="tag up">bebida à parte</span>':'',CMVT(it,p,fin,semCoca),ABCT(it),TAG10(it)||(it.duv?'<span class="tag dv">dúvida: '+it.duv+' vendas em out e nov</span>':'')].join(' ');
   return `<button class="it" data-i="${i}" data-s="${A?'A':'C'}" aria-current="${me}"><span><b>${it.n}</b><i>${DESC(it,semCoca)}</i><span class="pp">${R(fin)}${d?'<s>'+R(p)+'</s>':''}</span><br>${tags}</span><span class="th">${it.bg===0?'':burger}</span></button>`}).join('')+'<div class="src">'+(S.app==='if'?'Preços do iFood. ':'Preços do 99 no portal em 11/12 (o mais comum na rede). ')+'Curva A: os itens que somam 80% da venda no '+APP()+' em out e nov (10 lojas); B: até 95%; C: o resto. O número ao lado é quanto o item faz da venda. '+(S.v==='sug'?'Preço novo: quanto o preço cheio muda em relação ao de hoje no '+APP()+'. ':'')+(S.tab==='Os mais pedidos'?'':'Cardápio enxuto: saiu o que vendeu menos de 30 vezes na rede em out e nov (99 + iFood), mais La Croqueta, Camembacon e Pulled Pork. "Dúvida" = vendeu de 30 a 100.'+(S.m==='usina'?' Etiquetas do Usina +10: vendas de out e nov/26 somando 99 e iFood, nas 10 lojas. Itens novos do +10 aparecem no sugerido com preço a definir.':''))+'</div>'+(S.tab!=='Os mais pedidos'?'':'<div class="no" style="margin:14px">'+String(m.items.reduce((a,x)=>a+x.sh,0)).replace('.',',').slice(0,4)+'% da venda no '+APP()+' está nestes itens ('+m.vendas+').</div>');
  $('list').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
- $('list').querySelectorAll('.it').forEach(b=>b.onclick=()=>{S.i=+b.dataset.i;S.src=b.dataset.s;pick();S.sheet=true;render();$('list').scrollTop=0;});
+ $('list').querySelectorAll('.it:not(.ad)').forEach(b=>b.onclick=()=>{S.i=+b.dataset.i;S.src=b.dataset.s;pick();S.sheet=true;render();$('list').scrollTop=0;});
 }
 function WHY(){
  if(S.m!=='mesh')return '';
@@ -707,9 +707,9 @@ function renderOut(){
  $('o-k').innerHTML=o.k?o.k.map(k=>`<div class="kp"><strong>${k[0]}</strong><span>${k[1]}</span></div>`).join(''):`<div class="kp"><strong>${pc(sai)}</strong><span>da venda no 99 estava nos itens que saem</span></div><div class="kp"><strong>${pc(dec)}</strong><span>estava nos itens que a franqueadora decide</span></div>`;
  $('o-l').innerHTML=o.rows.map(r=>`<div class="or"><div><span class="st ${r.st}">${r.st==='sai'?'Sai':'Franqueadora decide'}</span><b>${r.n}</b><p>${r.w}</p></div><div class="nm">${r.un===null?`<strong>${r.lj.split(' ')[0]}</strong>${r.lj.includes('casos')?'casos no 99':'vendas em out e nov, cada um'}`:`<strong>${r.un.toLocaleString('pt-BR')}</strong>${r.lab||'vendas em 60 dias'}${r.fat?' · '+pc(r.fat)+' da venda':''}<br>${r.lj}`}</div></div>`).join('');
 }
-function pick(){ENT=ENTS[S.app==='if'?'if':'99'];if(!ENT.some(x=>x.id===S.ent))S.ent=S.app==='if'?ENT[0].id:'99cp';applyTeto();const it=CUR();S.dh=it.d;S.ds=it.dsg??it.d;S.sc=DM().semCocaSug&&!!it.refri;S.beb=false;render()}
-$('b-usina').onclick=()=>{S.m='usina';S.i=0;S.src='A';S.tab='Os mais pedidos';S.sheet=false;S.add=new Set(['carne']);pick()};
-$('b-mesh').onclick=()=>{S.m='mesh';S.i=0;S.src='A';S.tab='Os mais pedidos';S.sheet=false;S.add=new Set(['carne','beb']);pick()};
+function pick(){S.add=new Set();ENT=ENTS[S.app==='if'?'if':'99'];if(!ENT.some(x=>x.id===S.ent))S.ent=S.app==='if'?ENT[0].id:'99cp';applyTeto();const it=CUR();S.dh=it.d;S.ds=it.dsg??it.d;S.sc=DM().semCocaSug&&!!it.refri;S.beb=false;render()}
+$('b-usina').onclick=()=>{S.m='usina';S.i=0;S.src='A';S.tab='Os mais pedidos';S.sheet=false;pick()};
+$('b-mesh').onclick=()=>{S.m='mesh';S.i=0;S.src='A';S.tab='Os mais pedidos';S.sheet=false;pick()};
 $('v-hoje').onclick=()=>{S.v='hoje';render()};
 $('v-sug').onclick=()=>{S.v='sug';render()};
 $('r-n').oninput=e=>{S.n=+e.target.value;render()};
