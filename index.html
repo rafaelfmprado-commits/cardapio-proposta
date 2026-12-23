@@ -399,7 +399,8 @@ const COMP={
   {id:'batata',g:'cross',n:'Batata pequena',s:'batata',p:14.90,c:2.27,so:'a',h99:1.3}]};
 function KIND(it){const t=it.t||'';if(t==='Bebidas')return 'x';if(t==='Pra acompanhar')return /kids/i.test(it.n)?'a':(/batata|chicken|ball|fritas/i.test(it.n)?'p':'x');
  if(t==='Pra dividir'||/dupla|casal|galera|2 burgers|3 burgers|fam[ií]lia/i.test(it.n))return 'd';if(t==='Combos'||t==='Os mais pedidos'||it.refri||/combo|turbinado|usina brie/i.test(it.n))return 'c';return 'a'}
-function OPTS(it){const k=KIND(it);if(k==='x')return [];if(k==='p')return COMP[S.m].filter(x=>x.id==='molho');return COMP[S.m].filter(x=>(!x.so||x.so===k||(k==='d'&&x.so==='c'))&&!(x.id==='troca'&&(k!=='c'||it.refri===false||/usina brie/i.test(it.n))))}
+function OPTS(it){return OPTS0(it).map(x=>S.m==='usina'&&x.id==='carne'&&/quarteira|patty melt/i.test(it.n)?{...x,n:'Smash extra',s:'smash extra',p:13.90,c:3.53}:x)}
+function OPTS0(it){const k=KIND(it);if(k==='x')return [];if(k==='p')return COMP[S.m].filter(x=>x.id==='molho');return COMP[S.m].filter(x=>(!x.so||x.so===k||(k==='d'&&x.so==='c'))&&!(x.id==='troca'&&(k!=='c'||it.refri===false||/usina brie/i.test(it.n))))}
 function HJ(x,it){if(S.m==='mesh'&&x.h99!=null)return x.h99?` · hoje ${String(x.h99).replace('.',',')} de 100 lanches no 99`:' · hoje não tem';if(S.m!=='usina'||!x.h)return '';const k=KIND(it),v=k==='p'?(x.id==='molho'?16.4:0):x.h[k];return v?` · hoje ${String(v).replace('.',',')} de 100`:(x.novo?'':' · hoje não tem')}
 function renderAdd(it){
  const L=OPTS(it),chip=x=>`<button class="opt ad" data-a="${x.id}" aria-pressed="${S.add.has(x.id)}">${x.n}<small>+ ${R(x.p)} · fica ${R(x.p*(1-TAXA)-x.c)}${x.novo?' · novo, preço de exemplo':''}${HJ(x,it)}</small></button>`;
@@ -459,9 +460,9 @@ function TAG10(it){if(S.m!=='usina')return '';const x=P10[K10(it)];if(!x)return 
  fora:'<span class="tag p10">dúvida: confirmar se fica no Usina +10, vendeu '+u+'</span>',pouco:'<span class="tag p10">dúvida: fica no Usina +10, mas vendeu só '+u+'</span>',
  dest:'<span class="tag p10">destaque no Usina +10, vendeu '+u+'</span>',fica:'<span class="tag dv">fica no Usina +10 ('+u+' vendas)</span>',veg:'<span class="tag dv">fica no Usina +10: única opção sem carne</span>'}[x[0]]}
 const NOVO10=[
- {t:'Burgers',n:'Cheeseburger duplo',c:'O Cheeseburger com duas carnes. Sugestão R$ 53,90. Custo da ficha R$ 15,62: CMV 29%.'},
- {t:'Burgers',n:'Bacontime duplo',c:'O Bacontime com duas carnes. Sugestão R$ 63,90. Custo da ficha R$ 17,27: CMV 27%.'},
- {t:'Pra acompanhar',n:'Fritas temperadas',c:'A batata com o sal da casa. Mesma ficha e custo da batata de hoje (R$ 2,27), substitui a batata frita comum.'}];
+ {t:'Burgers',pv:'R$ 53,90',n:'Cheeseburger duplo',c:'O Cheeseburger com duas carnes. Sugestão R$ 53,90. Custo da ficha R$ 15,62: CMV 29%.'},
+ {t:'Burgers',pv:'R$ 63,90',n:'Bacontime duplo',c:'O Bacontime com duas carnes. Sugestão R$ 63,90. Custo da ficha R$ 17,27: CMV 27%.'},
+ {t:'Pra acompanhar',pv:'R$ 18,59',n:'Fritas temperadas',c:'A batata com o sal da casa. Mesma ficha e custo da batata de hoje (R$ 2,27), substitui a batata frita comum.'}];
 for(const x of NOVO10)CAT.usina.push({...x,p:null,ps:null,pi:null,cmv:null,refri:0,d:0,bg:x.t==='Burgers'?1:0,ad:1});
 const VOZ={usina:{'Usina Cheddar':'O mais pedido da casa. Blend de 150 g, cheddar, bacon em cubos, cebola caramelizada e maionese de alho.','Usina Brie':'Brie derretido, geleia de pimenta e bacon. Vem com batata e molho da casa.','Dupla Quarteiraço':'Dois Quarteiraços, batata, Chicken Supreme e 4 molhos. Pra dividir sem briga.','Quarteiraço':'Smash com cheddar, cebola, picles, ketchup e mostarda. O clássico, do jeito certo.','Trem Arretado':'Blend de 150 g, muçarela, bacon, couve crocante e melado de cana. Arretado mesmo.','Bacontime':'Blend de 150 g, muçarela, bacon de verdade e barbecue. Hora do bacon.','Termo Salad':'Blend de 150 g, muçarela, alface, tomate e cebola roxa. O fresquinho da casa.','Mr. Gorgon 2.0':'Gorgonzola, melado de cana e cebola crispy. Pra quem gosta de queijo forte.','Cheeseburger':'Blend de 150 g, muçarela e maionese de alho. Simples e bem feito.','Dupla Cheddar':'Dois Usina Cheddar e uma batata cheddar e bacon. Uma entrega, dois felizes.'},
  mesh:{'Double Mesh Salad Bacon Turbinado':'Duas carnes smash, cheddar dobrado, bacon e salada. Vem com batata e molho Mesh.','Mesh Bacon':'Smash, cheddar, bacon e maionese Mesh.','Mesh Cheese':'Smash, cheddar e maionese Mesh. Direto ao ponto.','Mesh Salad':'Smash, cheddar, alface, tomate e maionese Mesh.','Mesh Salad Bacon':'Smash, cheddar, bacon, alface, tomate e maionese Mesh.','Double Mesh Cheese':'Duas carnes smash e cheddar em dobro.','Double Mesh Bacon':'Duas carnes smash, cheddar em dobro e bacon.'}};
@@ -484,7 +485,7 @@ function renderList(){
  }
  $('list').innerHTML=banner+'<div class="chips" role="tablist">'+TABS.map(t=>`<button role="tab" data-t="${t}" aria-selected="${S.tab===t}">${t}</button>`).join('')+'</div><div class="cat">'+S.tab+'</div>'+(S.tab==='Os mais pedidos'?m.items:CATL().filter(x=>x.t===S.tab&&(!(x.novo||x.ad)||sug)&&!(sug&&x.n==='Dupla Usina Cheddar')&&!(sug&&S.m==='usina'&&(P10[K10(x)]||[])[0]==='ok_sai'))).map((it0,i0)=>{
   if(sug&&S.m==='usina'&&S.tab==='Os mais pedidos'&&(P10[K10(it0)]||[])[0]==='ok_sai')return '';
-  if(it0.ad)return `<div class="it ad"><span><b>${it0.n}</b><i>${it0.c}</i><span class="pp">Preço a definir</span><br><span class="tag nv">novo no Usina +10</span> <span class="tag dv">sem venda, preço a definir</span></span><span class="th">${it0.bg===0?'':burger}</span></div>`;
+  if(it0.ad)return `<div class="it ad"><span><b>${it0.n}</b><i>${it0.c}</i><span class="pp">${it0.pv||'Preço a definir'}</span><br><span class="tag nv">novo no Usina +10</span> <span class="tag dv">sem venda ainda</span></span><span class="th">${it0.bg===0?'':burger}</span></div>`;
   const ai=S.tab==='Os mais pedidos'?i0:(it0.t!=='Burgers'?m.items.findIndex(z=>z.n===it0.n&&z.t!=='Burgers'):-1),A=ai>=0,it=A?m.items[ai]:it0,i=A?ai:CATL().findIndex(z=>z.n===it0.n&&z.t===it0.t&&z.c===it0.c),me=A?S.src==='A'&&i===S.i:S.src==='C'&&i===S.i;
   const p=sug?it.ps:it.p,d=sug?(me?S.ds:(it.dsg??it.d)):it.d;
   const semCoca=sug&&it.refri&&(me?S.sc:m.semCocaSug);
@@ -699,7 +700,7 @@ function renderP10(){
  const o=P10R,pc=v=>(v/o.tot*100).toFixed(1).replace('.',',')+'%';
  $('p-p').textContent='Cada item da lista que a franqueadora mandou em 16/12, cruzado com a venda de out e nov/26 nas 10 lojas, somando 99 e iFood. A venda está a preço de cardápio, antes do desconto. Os itens em amarelo pedem conversa antes de ir para os apps.';
  $('p-k').innerHTML=`<div class="kp"><strong>62%</strong><span>da venda está nos itens que o +10 mantém</span></div><div class="kp"><strong>28%</strong><span>está em itens que a lista não cita. Usina Brie do 99 e Dupla Quarteiraço são 19% sozinhos</span></div><div class="kp"><strong>7%</strong><span>está nos itens que o +10 tira</span></div>`;
- const lb={cv:'Conversar antes',nv:'Novo, preço a definir',ok:'Decidido'};
+ const lb={cv:'Conversar antes',nv:'Novo',ok:'Decidido'};
  $('p-l').innerHTML=['cv','nv','ok'].flatMap(s=>o.rows.filter(r=>r.st===s)).map(r=>`<div class="or"><div><span class="st ${r.st}">${lb[r.st]}</span><b>${r.n}</b><p>${r.w}</p></div><div class="nm">${r.un===null?'<strong>—</strong>sem venda e sem ficha':`<strong>${r.un.toLocaleString('pt-BR')}</strong>${r.lab||'vendas em out e nov'}${r.fat?' · '+pc(r.fat)+' da venda':''}`}</div></div>`).join('');
 }
 function renderOut(){
