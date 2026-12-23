@@ -113,6 +113,7 @@ body.mesh .opt[aria-pressed=true]{border-color:var(--ink)}
 @media(max-width:620px){.mo{grid-template-columns:minmax(0,1fr)}}
 .mo strong{font-size:clamp(32px,4.4vw,46px);line-height:1;font-weight:700}
 .mo p{margin:0;font-size:15px}
+.mo .mm{grid-column:1/-1;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent);padding-top:10px;margin-top:4px}
 .nc{background:var(--card);border-radius:18px;padding:18px 22px}
 .nc h3{margin:0 0 6px;font-size:16px}
 .nc ul{margin:0;padding-left:20px;font-size:15px}
@@ -360,6 +361,7 @@ const ENTS={'99':[
  {id:'ifi',t:'Entregador do iFood',s:'comissão 23%',log:0,frete:0,com:0.23}]};
 let ENT=ENTS['99'];
 // Média de out+nov/26, pedidos com entrega do 99 (export Dados do pedido): logística e frete grátis líquido pago pela loja
+let REDE=false; // ponto de empate: só na versão da franqueadora
 const ENT99={usina:{log:7.15,frete:5.79},mesh:{log:5.98,frete:4.68}};
 function setEnt(m){const v=ENT99[m||S.m];ENTS['99'][0].log=v.log;ENTS['99'][0].frete=v.frete;ENTS['99'][1].log=v.log}
 function DM(){return S.app==='if'?DI[S.m]:D[S.m]}
@@ -621,7 +623,8 @@ function render(){
  if(it.refri)$('sc').onchange=e=>{S.sc=e.target.checked;render()};
  renderAdd(it);
  if(it.novo){const ch=DM().items.find(z=>z.n==='Usina Cheddar'),o=S.dh;noAdd=true;const ns=calc(it,'s').sobra;S.dh=ch.d;const cs=calc(ch,'h').sobra;S.dh=o;noAdd=false;$('mo').innerHTML=`<strong>${R(ns)}</strong><p>sobram numa entrega só com a nova Dupla Cheddar. Quem pede 2 Cheddar separados hoje, com ${ch.d}% off, deixa ${R(2*cs)} e paga 2 entregas.</p>`}else if(!it.un||it.cmv==null){$('mo').innerHTML=`<strong>—</strong><p>${it.cmv==null?'Este item ainda não tem custo na ficha técnica.':'A venda deste item no '+APP()+' ainda não está separada por item aqui. A conta por pedido acima vale.'}</p>`}else{noAdd=true;const h=calc(it,'h');const s0=calc(it,'s');noAdd=false;const s=calc(it,'s'),y=s.sobra-s0.sobra,dif=(s0.sobra-h.sobra)*it.un+y*it.un/S.n;
- $('mo').innerHTML=`<strong>${(dif>=0?'+':'')+Rk(dif)}</strong><p>por mês nas ${DM().lojas} lojas, só neste item, se o sugerido vender as mesmas ${it.un.toLocaleString('pt-BR')} unidades de hoje${y?' e 1 em cada '+S.n+' pedidos levar os adicionais marcados':''}.</p>`;}
+ const pp=s0.sobra-h.sobra,emp=h.sobra>0&&pp>0?Math.floor(100*(1-h.sobra/s0.sobra)):0,un=it.un.toLocaleString('pt-BR');
+ $('mo').innerHTML=`<strong>${Math.abs(pp)<.005?'Igual':(pp>0?'+':'')+R(pp)}</strong><p>${Math.abs(pp)<.005?`A sobra de cada pedido continua em ${R(h.sobra)}.`:`${pp>0?'a mais':'a menos'} em cada pedido. A sobra passa de ${R(h.sobra)} para ${R(s0.sobra)}.`}</p>${Math.abs(dif)<.5?'':`<p class="mm"><b>${(dif>0?'+':'')+Rk(dif)} por mês</b> se mantiver os pedidos de hoje: ${un} deste item, somando as ${DM().lojas} lojas${y?`, com 1 em cada ${S.n} levando os adicionais marcados`:''}.</p>`}${REDE&&emp?`<p class="mm"><b>Ponto de empate:</b> a sobra só fica menor que a de hoje se este item perder mais de ${emp} de cada 100 pedidos.</p>`:''}`;}
  $('prem').textContent='Custo do lanche pela ficha técnica de dez/26 ('+R(it.cmv??0)+(it.refri?', já com batata, Coca de R$ 3,30 e embalagem':', já com embalagem')+'). '+(S.app==='if'?'iFood: comissão de 12% com motoboy da loja e 23% com entregador do iFood, mais taxa de transação de 3,2%, como na conciliação oficial de nov/26. Comissão e taxa calculadas sobre o valor do pedido depois do desconto da loja. Frete grátis, cupom e anúncio não entram aqui: em nov, somando tudo, a Usina investiu cerca de R$ 9 por pedido no iFood. Meta de janeiro: até 15% do pedido. Destino: 7%, ou desconto pago pela loja de até R$ 4 a 5 por pedido.':'Comissão do 99 hoje é 0%; só entra a taxa de pagamento de 3,2%. Entrega do 99 pela média de out e nov/26 nos pedidos com entrega do 99: '+(S.m==='usina'?'R$ 7,15 de logística e R$ 5,79 de frete grátis pago pela loja (já sem a parte do 99)':'R$ 5,98 de logística e R$ 4,68 de frete grátis pago pela loja (já sem a parte do 99)')+'. Frete grátis entra no limite de 30% do sugerido. Meta de janeiro: até 22% do pedido, 18% em fevereiro e 15% em março. Destino: 7%, porque em burger com ticket perto de R$ 60 a 70, desconto e frete pagos pela loja não deveriam passar de R$ 4 a 5 por pedido.');
 }
 
