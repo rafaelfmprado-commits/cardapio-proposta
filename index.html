@@ -251,7 +251,7 @@ footer{font-size:13px;color:var(--mute);padding-block:0 30px}
     <div id="beb"></div>
     <details>
      <summary>Premissas da conta</summary>
-     <label class="chk"><input type="checkbox" id="sub99" checked> A 99 devolve 20% do desconto do item (visto nos pedidos reais de 14/12)</label>
+     <label class="chk"><input type="checkbox" id="sub99" checked> Na campanha de 50%, a 99 paga 20% do desconto. Nos descontos menores, a loja paga tudo.</label>
      <p id="prem"></p>
     </details>
    </div>
@@ -423,7 +423,7 @@ function calc(it,lado){
  const sug=lado==='s',p=sug?it.ps:it.p,d=(sug?S.ds:S.dh)/100;
  const semCoca=it.refri&&sug&&S.sc, beb=false;
  const ads=!noAdd&&it.bg!==0?OPTS(it).filter(x=>S.add.has(x.id)):[];
- const desc=p*d, dev=S.sub&&S.app!=='if'?desc*0.2:0, loja=desc-dev;
+ const desc=p*d, dev=S.sub&&S.app!=='if'&&d>=.5?desc*0.2:0, loja=desc-dev;
  const e=ENT.find(x=>x.id===EID(lado));
  const extra=ads.reduce((a,x)=>a+x.p,0),cadd=ads.reduce((a,x)=>a+x.c,0);
  const base=p-loja+extra;
@@ -481,13 +481,12 @@ function GANHO_PROMO(it){
  const k={ds:S.ds,ent:S.ent},d=S.ds||it.promo;
  S.ds=d;noAdd=true;
  const h=calc(it,'h'),L=(k.ent==='prop'?['prop']:['99cp','99fg']).map(id=>{S.ent=id;return {id,r:calc(it,'s')}});
- const sub=S.sub;S.ent='99cp';S.sub=false;const sem=calc(it,'s').sobra;S.sub=sub;
  S.ent=k.ent;const s0=calc(it,'s');noAdd=false;const y=calc(it,'s').sobra-s0.sobra;S.ds=k.ds;
  const pp=s0.sobra-h.sobra,sg=v=>v>0?'+':'',emp=h.sobra>0&&pp>0?Math.floor(100*(1-h.sobra/s0.sobra)):0;
  const Q={'99cp':'se o cliente pagar o frete','99fg':'se a loja der frete grátis',prop:'com motoboy da loja a R$ 10'};
  return `<strong>${sg(pp)+R(pp)}</strong><p>${pp<0?'a menos':'a mais'} em cada pedido <b>com ${d}% de desconto</b>, ${Q[k.ent]}. A sobra passa de ${R(h.sobra)} para ${R(s0.sobra)}.</p>`
   +L.map(x=>{const v=(x.r.sobra-h.sobra)*it.un+y*it.un/S.n;return `<p class="mm"><b>${sg(v)+Rk(v)} por mês</b> ${Q[x.id]} (sobra ${R(x.r.sobra)} por pedido).</p>`}).join('')
-  +`<p class="mm"><b>Atenção:</b> este é o ganho com o desconto de ${d}%, não a preço cheio. Vale se mantiver os pedidos de hoje: ${it.un.toLocaleString('pt-BR')} deste item por mês, somando as ${DM().lojas} lojas${y?`, com 1 em cada ${S.n} levando os adicionais marcados`:''}.${S.sub&&k.ent!=='prop'?` Já conta os 20% do desconto que a 99 devolve. Sem isso, sobram ${R(sem)} por pedido com o cliente pagando o frete.`:S.sub?' Já conta os 20% do desconto que a 99 devolve.':''}</p>`
+  +`<p class="mm"><b>Atenção:</b> este é o ganho com o desconto de ${d}%, não a preço cheio. Vale se mantiver os pedidos de hoje: ${it.un.toLocaleString('pt-BR')} deste item por mês, somando as ${DM().lojas} lojas${y?`, com 1 em cada ${S.n} levando os adicionais marcados`:''}.${d<50?' A loja paga o desconto inteiro.':''}</p>`
   +(REDE&&emp?`<p class="mm"><b>Ponto de empate:</b> a sobra só fica menor que a de hoje se este item perder mais de ${emp} de cada 100 pedidos.</p>`:'');
 }
 function renderList(){
@@ -534,7 +533,7 @@ function TETO1(x,marca,ph){
  if(x.ps0===undefined){x.ps0=x.ps;x.dsg0=x.dsg}
  if(x.cmv==null||x.ad||x.ps0==null){x.ps=x.ps0;x.dsg=x.dsg0;x.tk=null;return}
  if(x.t==='Bebidas'){x.ps=Math.max(x.ps0,ph||0);x.dsg=x.dsg0;x.tk=null;return} // bebida segue o preço de hoje (igual à planilha de implantação), sem a conta dos 30%
- setEnt(marca);const e=ENT.find(z=>z.id===S.ent),F=e.frete,f=S.sub&&S.app!=='if'?0.8:1;
+ setEnt(marca);const e=ENT.find(z=>z.id===S.ent),F=e.frete,f=1;
  const cmv=x.cmv-(x.refri&&D[marca].semCocaSug?LATA:0),dh=x.d||0;
  const ph0=ph;if(x.pc){ph=x.pc;x.ps0=x.pc} // preço definido pela regra da rede (burger + R$ 16,90)
  let P=x.pfix||Math.max(x.ps0,ph||0),k=x.pfix?'desce':'mesmo';
@@ -606,7 +605,7 @@ function col(it,lado){
   ['', 'Sobra para a loja'+(r.extra?' com '+r.ads.map(x=>x.s).join(' + '):''), R(r.sobra)]];
  const base0=sobraSemDesc(it,lado), n=r0.sobra>0&&r0.d>0?base0/r0.sobra:null;
   // maior desconto que cabe na régua
- const e=ENT.find(x=>x.id===EID(lado)),f=S.sub&&S.app!=='if'?0.8:1;
+ const e=ENT.find(x=>x.id===EID(lado)),f=1;
  const dmax=(REGUA*r0.ticket-e.frete)/(r0.p*f);
  const regua=dmax<=0?'Só o frete grátis já passa do destino de 7% (meta de janeiro: até '+(S.app==='if'?15:22)+'%).':dmax<0.05?'Para caber no destino de 7%, quase não sobra espaço para desconto.':'Para caber no destino de 7%, o desconto vai até '+Math.floor(dmax*100)+'%.';
  return {top:`<div class="ch"><span>${sug?'Sugerido':'Hoje'}</span><em>${sug?(it.tk?R(it.ps)+(PCH(it.pde||it.p,it.ps)?' (preço '+PCH(it.pde||it.p,it.ps)+')':'')+(S.ds?' com '+S.ds+'% off':' sem desconto')+(r.semCoca?', sem a lata':''):(IGUAL(it)?'igual a hoje':'mesmo preço')):(it.dl||(it.d?it.d+'% off '+(S.app==='if'?'médio no iFood em out e nov':'no 99 em 11/12'):'sem desconto no '+APP()))}</em></div>
