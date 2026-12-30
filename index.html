@@ -225,7 +225,7 @@ footer{font-size:13px;color:var(--mute);padding-block:0 30px}
   </div>
   <h1 id="h1">Quanto sobra de cada pedido no 99, e quanto pode sobrar</h1>
   <p>Toque num item no celular e escolha os adicionais. Arraste o desconto, ponha adicionais no pedido, troque quem entrega. A conta muda na hora, hoje e no cardápio sugerido, lado a lado.</p><p hidden>, na entrega e na bebida. A conta muda na hora, hoje e no cardápio sugerido, lado a lado.</p>
-  <div class="avisov" role="note"><p><b>Alguns preços ainda podem mudar.</b> A dupla de 2 burgers à escolha, o Usina Veggie, o Usina Brie do 99, o duplo do Mesh Salad Bacon e o smash extra estão em confirmação com a franqueadora. Nada foi mudado nos apps.</p></div>
+  <div class="avisov" role="note"><p><b>Alguns preços ainda podem mudar.</b> O Usina Veggie, o Usina Brie do 99 e o smash extra estão em confirmação com a franqueadora. Nada foi mudado nos apps.</p></div>
  </div>
 </header>
 
@@ -280,7 +280,7 @@ footer{font-size:13px;color:var(--mute);padding-block:0 30px}
   <div id="m-u"><ul>
    <li><b>Combos:</b> um item só, "Monte seu combo". O cliente escolhe o burger, e a batata e a bebida já vão no preço.</li>
    <li><b>Os mais pedidos:</b> os 5 combos que mais vendem continuam prontos (Cheddar, Termo Salad, Trem Arretado, Bacontime e Quarteiraço), com a Dupla Quarteiraço e, no 99, o Usina Brie.</li>
-   <li><b>Pra dividir:</b> Dupla Quarteiraço a R$ 73,43 (R$ 104,90 com 30% off) e uma dupla em que o cliente escolhe os 2 burgers.</li>
+   <li><b>Pra dividir:</b> Dupla Quarteiraço a R$ 73,43 (R$ 104,90 com 30% off) e uma dupla em que o cliente escolhe os 2 burgers, a partir de R$ 86,70: a soma dos 2 burgers + R$ 16,90 da batata.</li>
    <li><b>Duplo:</b> vira opção dentro do burger. Mais R$ 15,90 nos de 150 g com cheddar ou muçarela, R$ 20,90 no Mr. Gorgon 2.0, R$ 21,90 no Queijo Brie e R$ 12,90 nos smash e nos de frango.</li>
    <li><b>Usina Kids:</b> sai de "Pra acompanhar" e vai para "Burgers": pão, carne e queijo, R$ 29,90.</li>
    <li><b>Mr. Gorgon 2.0:</b> fica. A franqueadora reavalia em janeiro.</li>
@@ -483,7 +483,7 @@ const ABC={"usina|99": {"Combos|Bacontime": ["A", 3.87], "Combos|Termo Salad": [
 function ABCT(it){if(!it||it.ad)return '';const v=(ABC[S.m+'|'+S.app]||{})[K10(it)];if(!v)return '<span class="tag abc c">sem venda no '+APP()+' – Curva C</span>';const x=v[1],pc=x<0.1?'menos de 0,1%':(x>=10?Math.round(x):x.toFixed(1).replace('.',',').replace(',0',''))+'%';return '<span class="tag abc '+v[0].toLowerCase()+'">'+pc+' das vendas – Curva '+v[0]+'</span>'}
 function PCH(h,p){if(!h||!p||Math.abs(p-h)<0.05)return '';const x=(p/h-1)*100,a=Math.abs(x);return (x>0?'+':'−')+(a>=10?Math.round(a):a.toFixed(1).replace('.',',').replace(',0',''))+'%'}
 function COMBO(it){return !it.t&&!it.burg&&/batata/i.test(it.c||'')&&!/^Dupla/.test(it.n)||it.t==='Combos'}
-function PNT(it,p){return (S.m==='usina'&&!it.mk&&(['Usina Veggie','Usina Brie'].includes(it.n))||it.n==='Mesh Salad Bacon'?'<span class="tag val">preço a validar</span> ':'')+PNT0(it,p)}
+function PNT(it,p){return (S.m==='usina'&&!it.mk&&(['Usina Veggie','Usina Brie'].includes(it.n))?'<span class="tag val">preço a validar</span> ':'')+PNT0(it,p)}
 function PNT0(it,p){if(it.tagp)return '<span class="tag up">'+it.tagp+'</span>';if(it.mk)return it.ex?'<span class="tag val">preço a validar</span>':'';const h=it.pde||it.p;if(!PCH(h,p))return COMBO(it)?'<span class="tag up">Combo: mesmo preço de hoje</span>':'';const up=p>h;return '<span class="tag up">'+(COMBO(it)?'Combo: hoje ':'Hoje ')+R(h)+' → novo '+R(p)+' '+(up?'▲':'▼')+'</span>'}
 function K10(it){return (it.t||(/^Dupla/.test(it.n)?'Pra dividir':(it.burg?'Burgers':'Combos')))+'|'+it.n}
 function TAG10(it){if(S.m!=='usina')return '';const x=P10[K10(it)];if(!x)return '';const u=x[1].toLocaleString('pt-BR');
@@ -499,7 +499,7 @@ for(const x of NOVO10)CAT.usina.push({...x,p:null,ps:null,pi:null,cmv:null,refri
 const semA=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const F30={ // [preço burger, custo burger, custo combo com lata, preço do duplo a mais, custo do duplo a mais]
  usina:{"Usina Cheddar": [48.9, 10.82, 16.39, 15.9, 6.62], "Cheeseburger": [38.9, 9.15, 14.72, 15.9, 6.47], "Termo Salad": [43.9, 9.66, 15.24, 15.9, 6.47], "Bacontime": [47.9, 10.79, 16.37, 15.9, 6.47], "Queijo Brie": [54.9, 12.4, 17.98, 21.9, 8.25], "Trem Arretado": [48.9, 10.56, 16.14, 15.9, 6.47], "Usina Chicken": [34.9, 6.65, 12.23, 12.9, 3.46], "Chicken BBQ": [39.9, 8.2, 13.77, 12.9, 3.46], "Quarteiraço": [34.9, 6.91, 12.49, 12.9, 3.49], "Patty Melt": [39.9, 8.11, 13.68, 12.9, 3.49], "Usina Kids": [29.9, 5.96, 11.54, 12.9, 3.49], "Usina Brie": [59.9, 15.17, 15.17, 21.9, 8.25], "Mr. Gorgon 2.0": [49.9, 11.08, 16.65, 20.9, 7.57], "Usina Veggie": [47.9, 10.39, 15.96, 0, 0, "hoje"]},
- mesh:{"Mesh Cheese": [28.9, 6.15, 11.73, 12.9, 3.5], "Mesh Salad": [31.9, 6.69, 12.27, 12.9, 3.5], "Mesh Bacon": [34.9, 7.49, 13.06, 12.9, 3.5], "Mesh Salad Bacon": [38.9, 8.02, 13.6, 11.0, 3.5], "Double Mesh Cheese": [41.8, 9.65, 15.23, 0, 0], "Double Mesh Salad": [44.8, 10.19, 15.76, 0, 0], "Double Mesh Bacon": [47.8, 10.99, 16.56, 0, 0], "Mesh Chicken Bacon": [34.9, 7.45, 13.02, 0, 0]}};
+ mesh:{"Mesh Cheese": [28.9, 6.15, 11.73, 12.9, 3.5], "Mesh Salad": [31.9, 6.69, 12.27, 12.9, 3.5], "Mesh Bacon": [34.9, 7.49, 13.06, 12.9, 3.5], "Mesh Salad Bacon": [38.9, 8.02, 13.6, 12.9, 3.5], "Double Mesh Cheese": [41.8, 9.65, 15.23, 0, 0], "Double Mesh Salad": [44.8, 10.19, 15.76, 0, 0], "Double Mesh Bacon": [47.8, 10.99, 16.56, 0, 0], "Mesh Chicken Bacon": [34.9, 7.45, 13.02, 0, 0]}};
 const r2=v=>Math.round(v*100)/100,ACR=19.90,ACRS=14.90; // combo com bebida (ficha) e combo só com batata (exemplo)
 // embalagem fora do CMV (pedido da franqueadora): sai da % e segue na conta de quanto sobra
 function EMB(it){const t=it.t||(it.burg?'Burgers':'Combos'),n=it.n;if(t==='Burgers')return 0.77;if(t==='Bebidas')return /mate/i.test(n)?1.93:0.12;if(t==='Pra acompanhar')return /milk/i.test(n)?1.59:/pudim/i.test(n)?0:/kids/i.test(n)?1.06:0.28;return 1.06}
@@ -535,15 +535,15 @@ for(const x of [...D.usina.items,...DI.usina.items,...CAT.usina])if(x.n==='Dupla
 for(const x of DI.usina.items)if(x.n==='Queijo Brie'||x.n==='Mr. Gorgon 2.0')x.sai=1;
 // Monte seu combo
 const MB=['Usina Cheddar','Termo Salad','Trem Arretado','Bacontime','Quarteiraço','Cheeseburger','Queijo Brie','Mr. Gorgon 2.0','Patty Melt','Usina Chicken','Chicken BBQ','Usina Veggie'];
-const MB2=['Usina Cheddar','Termo Salad','Trem Arretado','Bacontime','Quarteiraço','Cheeseburger','Usina Chicken'];
-const DOIS=89.90,mkc={t:'Combos',bg:1,d:0,p:1,ps:1,pi:1,pc:1,cmv:1};
+const MB2=MB;
+const BAT=16.90,mkc={t:'Combos',bg:1,d:0,p:1,ps:1,pi:1,pc:1,cmv:1};
 CAT.usina.push({...mkc,n:'Monte seu combo: batata + bebida',c:'O cliente escolhe o burger. Vem com batata e bebida',mk:'c',refri:1});
 CAT.usina.push({...mkc,t:'Pra dividir',n:'Monte sua dupla: 2 burgers + batata',c:'O cliente escolhe os 2 burgers. Vem com uma batata',mk:'2',refri:0});
 const HJB=(n,app)=>{const b=acha('usina','Burgers',n);return app==='if'?b.pi:b.p},BATH=18.59,LISTA=x=>x.mk==='2'?MB2:MB;
 function MK(x){const n=LISTA(x)[S.mb]||LISTA(x)[0],b=F30.usina[n];x.sel=n;
- if(x.mk==='2'){const n2=MB2[S.mb2],b2=F30.usina[n2];x.sel=n+' + '+n2;x.pc=x.pmin=DOIS;x.cmv=r2(b[1]+b2[1]-1.54+1.99+1.06);
-  x.p=r2(HJB(n,'99')+HJB(n2,'99')+BATH);x.pi=r2(HJB(n,'if')+HJB(n2,'if')+18.60);x.dl='2 burgers e batata pedidos separados';x.ex=1;
-  x.pw='preço de exemplo, falta a franqueadora definir. Hoje não existe essa opção: a conta de hoje é dos itens pedidos separados.';return}
+ if(x.mk==='2'){const n2=MB2[S.mb2],b2=F30.usina[n2];x.sel=n+' + '+n2;x.pc=r2(b[0]+b2[0]+BAT);const mn=Math.min(...MB2.map(k=>F30.usina[k][0]));x.pmin=r2(2*mn+BAT);x.cmv=r2(b[1]+b2[1]-1.54+1.99+1.06);
+  x.p=r2(HJB(n,'99')+HJB(n2,'99')+BATH);x.pi=r2(HJB(n,'if')+HJB(n2,'if')+18.60);x.dl='2 burgers e batata pedidos separados';
+  x.pw='é a soma dos 2 burgers + R$ 16,90 da batata. O preço começa nos 2 burgers mais baratos, e cada burger mais caro soma a diferença.';return}
  const cx=acha('usina','Combos',n);
  if(x.mk==='c'){x.pc=r2(b[0]+ACR);x.cmv=b[2];x.p=cx.p;x.pi=cx.pi;x.dl='combo pronto de '+n;x.pw=cx.pw}
  else{x.pc=r2(b[0]+ACRS);x.cmv=r2(b[1]-0.77+1.99+1.06);x.p=r2(HJB(n,'99')+BATH);x.pi=r2(HJB(n,'if')+18.60);x.dl='burger e batata pedidos separados';x.ex=1;x.pw='preço de exemplo: burger + R$ 14,90. A ficha de 30/12 ainda não tem o combo sem bebida.'}
@@ -551,7 +551,7 @@ function MK(x){const n=LISTA(x)[S.mb]||LISTA(x)[0],b=F30.usina[n];x.sel=n;
 function MKALL(){for(const x of CAT.usina)if(x.mk)MK(x)}
 function MKUI(it){ // escolha do burger na tela do item
  if(!it.mk||S.v!=='sug')return '';const L=LISTA(it),min=Math.min(...L.map(k=>F30.usina[k][0]));
- const g=(tit,at,cur)=>`<div class="gp"><b>${tit}</b><span>obrigatório</span></div>`+L.map((k,i)=>`<button class="op" data-${at}="${i}" aria-pressed="${cur===i}"><span>${k}</span><span>${it.mk==='2'?'incluso':(F30.usina[k][0]-min?'+ '+R(F30.usina[k][0]-min):'incluso')}</span><u>${cur===i?'✓':''}</u></button>`).join('');
+ const g=(tit,at,cur)=>`<div class="gp"><b>${tit}</b><span>obrigatório</span></div>`+L.map((k,i)=>`<button class="op" data-${at}="${i}" aria-pressed="${cur===i}"><span>${k}</span><span>${(F30.usina[k][0]-min?'+ '+R(F30.usina[k][0]-min):'incluso')}</span><u>${cur===i?'✓':''}</u></button>`).join('');
  return it.mk==='2'?g('Escolha o 1º burger','mb',L[S.mb]?S.mb:0)+g('Escolha o 2º burger','mb2',S.mb2):g('Escolha seu burger','mb',S.mb)}
 function MKBIND(el){for(const [a,k] of [['mb','mb'],['mb2','mb2']])el.querySelectorAll('[data-'+a+']').forEach(b=>b.onclick=()=>{S[k]=+b.dataset[a];const y=el.querySelector('.bd').scrollTop;applyTeto();render();el.querySelector('.bd').scrollTop=y})}
 // Adicionais pela ficha de 30/12
@@ -616,7 +616,7 @@ function renderList(){
   const comp=semCoca?it.c.replace(' + Coca',''):it.c;
   const fin=it.mk?it.pmin:p*(1-d/100);
   const tags=it.mk?[it.ex?'<span class="tag val">preço a validar</span>':'',it.mk==='2'?'<span class="tag nv">novo</span>':'<span class="tag nv">'+MB.length+' burgers para escolher</span>'].join(' '):[it.novo?'<span class="tag up">nova versão</span>':'',d?'<span class="tag">'+d+'% off</span>':'',sug?PNT(it,it.ps):'',semCoca?'<span class="tag up">bebida à parte</span>':'',CMVT(it,p,fin,semCoca),ABCT(it),TAG10(it)||(it.duv?'<span class="tag dv">dúvida: '+it.duv+' vendas em out e nov</span>':'')].join(' ');
-  return `<button class="it" data-i="${i}" data-s="${A?'A':'C'}" aria-current="${me}"><span><b>${it.n}</b><i>${DESC(it,semCoca)}</i><span class="pp">${it.mk&&it.mk!=='2'?'a partir de ':''}${R(fin)}${d?'<s>'+R(p)+'</s>':''}</span><br>${tags}</span><span class="th">${it.bg===0?'':burger}</span></button>`}).join('')+'<div class="src">'+(S.app==='if'?'Preços do iFood. ':'Preços do 99 no portal em 11/12 (o mais comum na rede). ')+'"39% das vendas" = quanto o item faz da venda no '+APP()+' de 1/10 até '+(S.app==='if'?'16/12':'19/12')+'. Curva A: os itens que somam 80% da venda; B: até 95%; C: o resto. Custo = custo da ficha técnica sobre o preço. '+(S.v==='sug'?'"Hoje → novo" compara o preço cheio de hoje no '+APP()+' com o sugerido; quando diz "Combo", o preço é do combo, não do burger sozinho. ':'')+(S.tab==='Os mais pedidos'?'':'No sugerido, preço da ficha técnica de 30/12. Cardápio enxuto: saiu o que vendeu menos de 30 vezes na rede em out e nov (99 + iFood), mais La Croqueta, Camembacon e Pulled Pork. "Dúvida" = vendeu de 30 a 100.'+(S.m==='usina'?' Etiquetas do Usina +10: vendas de out e nov/26 somando 99 e iFood, nas 10 lojas.':''))+'</div>'+(S.tab!=='Os mais pedidos'?'':'<div class="no" style="margin:14px">'+String(m.items.reduce((a,x)=>a+x.sh,0)).replace('.',',').slice(0,4)+'% da venda no '+APP()+' está nestes itens ('+m.vendas+').</div>');
+  return `<button class="it" data-i="${i}" data-s="${A?'A':'C'}" aria-current="${me}"><span><b>${it.n}</b><i>${DESC(it,semCoca)}</i><span class="pp">${it.mk?'a partir de ':''}${R(fin)}${d?'<s>'+R(p)+'</s>':''}</span><br>${tags}</span><span class="th">${it.bg===0?'':burger}</span></button>`}).join('')+'<div class="src">'+(S.app==='if'?'Preços do iFood. ':'Preços do 99 no portal em 11/12 (o mais comum na rede). ')+'"39% das vendas" = quanto o item faz da venda no '+APP()+' de 1/10 até '+(S.app==='if'?'16/12':'19/12')+'. Curva A: os itens que somam 80% da venda; B: até 95%; C: o resto. Custo = custo da ficha técnica sobre o preço. '+(S.v==='sug'?'"Hoje → novo" compara o preço cheio de hoje no '+APP()+' com o sugerido; quando diz "Combo", o preço é do combo, não do burger sozinho. ':'')+(S.tab==='Os mais pedidos'?'':'No sugerido, preço da ficha técnica de 30/12. Cardápio enxuto: saiu o que vendeu menos de 30 vezes na rede em out e nov (99 + iFood), mais La Croqueta, Camembacon e Pulled Pork. "Dúvida" = vendeu de 30 a 100.'+(S.m==='usina'?' Etiquetas do Usina +10: vendas de out e nov/26 somando 99 e iFood, nas 10 lojas.':''))+'</div>'+(S.tab!=='Os mais pedidos'?'':'<div class="no" style="margin:14px">'+String(m.items.reduce((a,x)=>a+x.sh,0)).replace('.',',').slice(0,4)+'% da venda no '+APP()+' está nestes itens ('+m.vendas+').</div>');
  $('list').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
  $('list').querySelectorAll('.it:not(.ad)').forEach(b=>b.onclick=()=>{S.i=+b.dataset.i;S.src=b.dataset.s;pick();S.sheet=true;render();$('list').scrollTop=0;});
 }
