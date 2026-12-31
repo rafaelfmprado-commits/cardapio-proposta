@@ -278,8 +278,8 @@ footer{font-size:13px;color:var(--mute);padding-block:0 30px}
   <h2 id="m-h">O que muda no cardápio</h2>
   <p>Nada disso está nos apps ainda. Os preços são os da ficha técnica de 30/12. Troque a marca e o app lá em cima para ver a tabela de cada um.</p>
   <div id="m-u"><ul>
-   <li><b>Combos:</b> só 2 itens, "Monte seu combo". Com batata e bebida é o burger + R$ 19,90. Só com batata é o burger + R$ 14,90.</li>
-   <li><b>Os mais pedidos:</b> 3 combos prontos (Usina Cheddar, Quarteiraço e Termo Salad), com a Dupla Quarteiraço e, no 99, o Usina Brie.</li>
+   <li><b>Combos:</b> 2 itens (no 99, mais o Usina Brie), "Monte seu combo". Com batata e bebida é o burger + R$ 19,90. Só com batata é o burger + R$ 14,90.</li>
+   <li><b>Os mais pedidos:</b> só 3 combos prontos, iguais nos dois apps: Usina Cheddar, Quarteiraço e Bacontime. A Dupla Quarteiraço fica em Pra dividir. O Usina Brie do 99 sai dos mais pedidos e fica em Combos.</li>
    <li><b>Pra dividir:</b> Dupla Quarteiraço a R$ 73,43 (R$ 104,90 com 30% off) e uma dupla em que o cliente escolhe os 2 burgers, a partir de R$ 86,70: a soma dos 2 burgers + R$ 16,90 da batata.</li>
    <li><b>Duplo:</b> vira opção dentro do burger. Mais R$ 15,90 nos de 150 g com cheddar ou muçarela, R$ 20,90 no Mr. Gorgon 2.0, R$ 21,90 no Queijo Brie e R$ 12,90 nos smash e nos de frango. No burger avulso e no combo pronto, vem com o queijo dele. No "Monte seu combo", o cliente escolhe entre as 6 opções.</li>
    <li><b>Kids:</b> só como combo, em categoria própria, R$ 49,80. O mesmo burger avulso se chama Cheese Smash e fica em "Burgers", R$ 29,90.</li>
@@ -532,7 +532,7 @@ P10['Combos|Mr. Gorgon 2.0']=['gorgon',0];P10['Burgers|Mr. Gorgon 2.0']=['gorgon
 // Dupla Quarteiraço: preço agressivo nos dois apps
 for(const x of [...D.usina.items,...DI.usina.items,...CAT.usina])if(x.n==='Dupla Quarteiraço'){x.dfix=30;x.cmv=18.74;x.pqx='Fica bem agressiva, como a franqueadora pediu: R$ 104,90 com 30% off. O cliente paga R$ 73,43 nos dois apps, o mesmo que já paga hoje.';if(x.obs)x.obs=x.obs.replace(' No sugerido, o preço aparece cheio e a promoção é decidida à parte.','')}
 // Combo pronto só em "Os mais pedidos": os 5 que mais vendem, mais Usina Brie e Dupla Quarteiraço
-for(const x of [...D.usina.items,...DI.usina.items])if(['Queijo Brie','Mr. Gorgon 2.0','Bacontime','Trem Arretado'].includes(x.n))x.sai=1; // 31/12: só 3 combos prontos
+for(const x of [...D.usina.items,...DI.usina.items])if(x.t==='Burgers'||!['Usina Cheddar','Quarteiraço','Bacontime'].includes(x.n))x.sai=1; // Rafael, 31/12: só estes 3 prontos nos dois apps
 // Monte seu combo
 const MB=['Usina Cheddar','Termo Salad','Trem Arretado','Bacontime','Quarteiraço','Cheeseburger','Queijo Brie','Mr. Gorgon 2.0','Patty Melt','Usina Chicken','Chicken BBQ','Usina Veggie'];
 const MB2=MB.filter(n=>n!=='Quarteiraço'); // com o smash extra a R$ 25,90, 2 Quarteiraços saem mais baratos fora da dupla
@@ -610,7 +610,7 @@ function renderList(){
   $('list').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a;TOG(k);const y=$('list').querySelector('.bd').scrollTop;render();$('list').querySelector('.bd').scrollTop=y});
   return;
  }
- $('list').innerHTML=banner+'<div class="chips" role="tablist">'+TABS.filter(t=>t!=='Kids'||(sug&&S.m==='usina')).map(t=>`<button role="tab" data-t="${t}" aria-selected="${S.tab===t}">${t}</button>`).join('')+'</div><div class="cat">'+S.tab+'</div>'+(S.tab==='Os mais pedidos'?m.items:CATL().filter(x=>x.t===S.tab&&(!(x.novo||x.ad||x.mk||x.sg)||sug)&&!(sug&&x.sai)&&!(sug&&S.m==='usina'&&x.t==='Combos'&&!x.mk)&&!(sug&&x.n==='Dupla Usina Cheddar')&&!(sug&&S.m==='usina'&&(P10[K10(x)]||[])[0]==='ok_sai'))).map((it0,i0)=>{
+ $('list').innerHTML=banner+'<div class="chips" role="tablist">'+TABS.filter(t=>t!=='Kids'||(sug&&S.m==='usina')).map(t=>`<button role="tab" data-t="${t}" aria-selected="${S.tab===t}">${t}</button>`).join('')+'</div><div class="cat">'+S.tab+'</div>'+(S.tab==='Os mais pedidos'?m.items:CATL().filter(x=>x.t===S.tab&&(!(x.novo||x.ad||x.mk||x.sg)||sug)&&!(sug&&x.sai)&&!(sug&&S.m==='usina'&&x.t==='Combos'&&!x.mk&&!(x.n==='Usina Brie'&&S.app!=='if'))&&!(sug&&x.n==='Dupla Usina Cheddar')&&!(sug&&S.m==='usina'&&(P10[K10(x)]||[])[0]==='ok_sai'))).map((it0,i0)=>{
   if(sug&&it0.sai)return '';
   if(sug&&S.m==='usina'&&S.tab==='Os mais pedidos'&&(P10[K10(it0)]||[])[0]==='ok_sai')return '';
   if(it0.ad)return `<div class="it ad"><span><b>${it0.n}</b><i>${it0.c}</i><span class="pp">${it0.pv||'Preço a definir'}</span><br><span class="tag nv">novo no Usina +10</span> <span class="tag dv">sem venda ainda</span></span><span class="th">${it0.bg===0?'':burger}</span></div>`;
